@@ -7,7 +7,7 @@ export default function MenuItemDisplay({ item, showIngredients }) {
 		throw new TypeError("showIngredients should be either undefined or boolean")
 	const ingredientsVisible = showIngredients || false
 
-	return <>
+	return <li>
 		{item.name} ${item.price}
 		{ingredientsVisible && <div>
 			<ul>
@@ -18,5 +18,5 @@ export default function MenuItemDisplay({ item, showIngredients }) {
 				}
 			</ul>
 		</div>}
-	</>
+	</li>
 }
