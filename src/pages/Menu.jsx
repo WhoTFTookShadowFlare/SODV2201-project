@@ -7,12 +7,17 @@ export default function Menu() {
 	const [ showingIngredients, setIngredientsVisible ] = useState(false)
 	const [ displayedMenuItems, setDisplayedMenuItems ] = useState(MENU_DB)
 
-	const filterItems = (query) => {
+	const filterItems = (query, minPrice, maxPrice) => {
 		if(typeof(query) !== "string") throw new TypeError("query must be a string")
+		if(typeof(minPrice) !== "number") throw new TypeError("minPrice must be a number")
+		if(typeof(maxPrice) !== "number") throw new TypeError("maxPrice must be a number")
 
 		const queryEntries = query.toLowerCase().split(' ')
-		console.log(queryEntries)
-		setDisplayedMenuItems(MENU_DB.filter((item) => {
+		setDisplayedMenuItems(MENU_DB.filter(item => {
+			if(minPrice !== NaN && item.price < minPrice) return false
+			if(maxPrice !== NaN && item.price > maxPrice) return false
+			return true
+		}).filter((item) => {
 			const remaining = queryEntries.slice()
 			for(let idx = 0; idx < queryEntries.length; idx++) {
 				const entry = queryEntries[idx]
@@ -42,7 +47,7 @@ export default function Menu() {
 				}
 			}
 			return remaining.length === 0
-		}))
+		}).sort())
 	}
 
 	return <>

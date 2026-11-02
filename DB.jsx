@@ -33,12 +33,12 @@ export class MenuItem {
 }
 
 export const MENU_DB = [
-	new MenuItem("Garlic Bread", 1.99, [ "Garlic", "Butter", "Bread" ], [ "simple", "chewey", "crunchy" ]),
-	new MenuItem("Cheesy Garlic Bread", 2.99, [ "Garlic", "Butter", "Cheddar", "Bread" ], [ "chewey", "crunchy" ]),
+	new MenuItem("Garlic Bread", 1.99, [ "Garlic", "Butter", "Bread" ], [ "simple", "chewey", "crunchy", "starter" ]),
+	new MenuItem("Cheesy Garlic Bread", 2.99, [ "Garlic", "Butter", "Cheddar", "Bread" ], [ "chewey", "crunchy", "starter" ]),
 
 	new MenuItem("Water", 0, [ "Water" ], [ "drink", "simple" ]),
 	new MenuItem("Orange Juice", 1.99, [ "Water", "Orange" ], [ "drink", "simple" ]),
 	new MenuItem("Milk", 0.99, [ "Milk" ], [ "drink", "simple" ]),
 
-	new MenuItem("Chocolate Cake", 5.99, [ "flour", "sugar", "egg", "chocolate", "milk" ], [ "desert" ])
+	new MenuItem("Chocolate Cake", 5.99, [ "flour", "sugar", "egg", "chocolate", "milk" ], [ "dessert", "sweet" ])
 ]
