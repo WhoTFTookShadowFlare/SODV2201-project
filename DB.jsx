@@ -32,7 +32,7 @@ export class MenuItem {
 	}
 }
 
-export const MENU_DB = [
+const MENU_DB = [
 	new MenuItem("Garlic Bread", 1.99, [ "Garlic", "Butter", "Bread" ], [ "simple", "chewey", "crunchy", "starter" ]),
 	new MenuItem("Cheesy Garlic Bread", 2.99, [ "Garlic", "Butter", "Cheddar", "Bread" ], [ "chewey", "crunchy", "starter" ]),
 
@@ -42,3 +42,45 @@ export const MENU_DB = [
 
 	new MenuItem("Chocolate Cake", 5.99, [ "flour", "sugar", "egg", "chocolate", "milk" ], [ "dessert", "sweet" ])
 ]
+
+export function addMenuItem(item) {
+	if(!(item instanceof MenuItem)) throw new TypeError("item must be a MenuItem")
+	MENU_DB[MENU_DB.length] = item
+}
+
+export function removeMenuItem(idx) {
+	MENU_DB.splice(idx, 1)
+}
+
+export function getMenu() {
+	return MENU_DB.slice()
+}
+
+export class DBReservation {
+	#name = ""
+	#numMembers = 1
+	#datetime = null
+
+	constructor(name, numMembers, datetime) {
+		if(typeof(name) !== "string") throw new TypeError("name must be a string")
+		if(typeof(numMembers) !== "number" && !Number.isInteger(numMembers))
+			throw new TypeError("numMembers must be an int")
+		if(!(datetime instanceof Date)) throw new TypeError("datetime must be a Date")
+
+		this.#name = name
+		this.#numMembers = numMembers
+		this.#datetime = datetime
+	}
+
+	get name() { return this.#name }
+	get numMembers() { return this.#numMembers }
+	get datetime() { return this.#datetime }
+}
+
+export function postReservation(reservation) {
+	if(!(reservation instanceof DBReservation)) throw new TypeError("reservation must be a Reservation")
+	if(reservation.datetime < new Date()) throw new Error("Reservation date cannot be before now")
+	
+	alert("Reservation made successfully")
+	console.log(reservation)
+}

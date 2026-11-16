@@ -1,11 +1,14 @@
-import { useState } from "react"
-import { MENU_DB } from "../../DB"
+import { useContext, useState } from "react"
+import { getMenu } from "../../DB"
 import MenuItemDisplay from "../components/menu/MenuItemDisplay"
 import MenuSearch from "../components/menu/MenuSearch";
+import { CartContext } from "../context/CartContext";
 
 export default function Menu() {
 	const [ showingIngredients, setIngredientsVisible ] = useState(false)
-	const [ displayedMenuItems, setDisplayedMenuItems ] = useState(MENU_DB)
+	const [ displayedMenuItems, setDisplayedMenuItems ] = useState(getMenu())
+
+	const { cart, setCart } = useContext(CartContext)
 
 	const filterItems = (query, minPrice, maxPrice) => {
 		if(typeof(query) !== "string") throw new TypeError("query must be a string")
@@ -13,9 +16,9 @@ export default function Menu() {
 		if(typeof(maxPrice) !== "number") throw new TypeError("maxPrice must be a number")
 
 		const queryEntries = query.toLowerCase().split(' ')
-		setDisplayedMenuItems(MENU_DB.filter(item => {
-			if(minPrice !== NaN && item.price < minPrice) return false
-			if(maxPrice !== NaN && item.price > maxPrice) return false
+		setDisplayedMenuItems(getMenu().filter(item => {
+			if(!isNaN(minPrice) && item.price < minPrice) return false
+			if(!isNaN(maxPrice) && item.price > maxPrice) return false
 			return true
 		}).filter((item) => {
 			const remaining = queryEntries.slice()
@@ -60,7 +63,9 @@ export default function Menu() {
 		<ul>
 			{
 				displayedMenuItems.map((item, idx) => {
-					return <MenuItemDisplay key={idx} item={item} showIngredients={showingIngredients} />
+					return <MenuItemDisplay key={idx} item={item} showIngredients={showingIngredients} onAddedToCart={() => {
+						setCart([...cart, item])
+					}} />
 				})
 			}
 		</ul>

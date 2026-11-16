@@ -4,19 +4,22 @@ import Menu from './pages/Menu'
 import Admin from './pages/Admin'
 import Navbar from './components/Navbar'
 import Reservation from './pages/Reservation'
+import { Cart } from './context/CartContext'
 
 export default function App() {
-	
+
 
 	return <>
-		<BrowserRouter>
-			<Navbar />
-			<Routes>
-				<Route path='/' Component={Home} />
-				<Route path='/menu' Component={Menu} />
-				<Route path='/reserve' Component={Reservation} />
-				<Route path='/admin' Component={Admin} />
-			</Routes>
-		</BrowserRouter>
+		<Cart>
+			<BrowserRouter>
+				<Navbar />
+				<Routes>
+					<Route path='/' Component={Home} />
+					<Route path='/menu' Component={Menu} />
+					<Route path='/reserve' Component={Reservation} />
+					<Route path='/admin' Component={Admin} />
+				</Routes>
+			</BrowserRouter>
+		</Cart>
 	</>
 }
