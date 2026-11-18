@@ -1,5 +1,5 @@
 import { createRef, useState } from "react"
-import { addMenuItem, MenuItem } from "../../../DB"
+import { addMenuItem, MenuItem } from "../../../../DB"
 
 export default function AddMenuItem({ onItemAdded }) {
 	if(typeof(onItemAdded) !== "function") throw new TypeError("onItemAdded must be a function")
@@ -16,12 +16,12 @@ export default function AddMenuItem({ onItemAdded }) {
 
 	const setIngredients = (value) => {
 		if(Array.isArray(value) && !value.every(ent => typeof(ent) === "string")) throw new TypeError("ingredients must be a Array[string]")
-		_setIngredients(value.map(ent => ent.toLowerCase().trim()));
+		_setIngredients(value.map(ent => ent.toLowerCase().trim()).filter(entry => entry !== ""));
 	}
 
 	const setTags = (value) => {
 		if(Array.isArray(value) && !value.every(ent => typeof(ent) === "string")) throw new TypeError("tags must be a Array[string]")
-		_setIngredients(value.map(ent => ent.toLowerCase().trim()));
+		_setTags(value.map(ent => ent.toLowerCase().trim()).filter(entry => entry !== ""));
 	}
 
 	return <>

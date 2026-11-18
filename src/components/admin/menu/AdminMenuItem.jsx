@@ -1,5 +1,5 @@
 import { createRef } from "react";
-import { editMenuItem, MenuItem } from "../../../DB";
+import { editMenuItem, MenuItem } from "../../../../DB";
 
 
 export default function AdminMenuItem({ item, onRemove, onChange }) {
@@ -10,9 +10,16 @@ export default function AdminMenuItem({ item, onRemove, onChange }) {
 	const refInIngredientName = createRef()
 	const refInTagName = createRef()
 
+	const updatePrice = (evt) => {
+		const newPrice = Math.round(evt.target.value * 100) / 100
+		editMenuItem(item, { "price": newPrice })
+	}
+
 	return <li>
 		<button onClick={onRemove}>X</button>
-		{item.name} ${item.price}
+		{item.name} $<input defaultValue={item.price} onBlur={updatePrice} onKeyDown={(evt) => {
+			if(evt.key === "Enter") updatePrice(evt)
+		}} />
 		<details>
 			<summary>Ingredients</summary>
 			<ul>

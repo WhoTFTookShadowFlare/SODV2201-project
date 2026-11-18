@@ -1,6 +1,6 @@
 import { useState } from "react";
-import MenuSearch from "../menu/MenuSearch";
-import { getFilteredMenu, getMenu, removeMenuItem } from "../../../DB";
+import MenuSearch from "../../menu/MenuSearch";
+import { getFilteredMenu, getMenu, removeMenuItem } from "../../../../DB";
 import AdminMenuItem from "./AdminMenuItem";
 import AddMenuItem from "./AddMenuItem";
 
@@ -25,6 +25,7 @@ export default function AdminMenu() {
 		<ul>
 			{
 				displayedMenuItems.map((item, idx) => {
+					if(item === null) return;
 					return <AdminMenuItem key={idx} item={item} onRemove={() => {
 						removeMenuItem(idx)
 						updateMenuList()

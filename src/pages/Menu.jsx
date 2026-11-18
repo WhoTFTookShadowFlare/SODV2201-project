@@ -21,6 +21,7 @@ export default function Menu() {
 		<ul>
 			{
 				displayedMenuItems.map((item, idx) => {
+					if(item === null) return <></>
 					return <MenuItemDisplay key={idx} item={item} showIngredients={showingIngredients} onAddedToCart={() => {
 						setCart([...cart, item])
 					}} />

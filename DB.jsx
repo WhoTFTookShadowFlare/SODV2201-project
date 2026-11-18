@@ -42,13 +42,13 @@ export class MenuItem {
 	set ingredients(value) {
 		if(!(Array.isArray(value) && value.every((entry) => typeof(entry) === 'string'))) 
 			throw new TypeError("MenuItem.ingredients must be an Array[string]")
-		this.#ingredients = value
+		this.#ingredients = value.map(entry => entry.toLowerCase())
 	}
 
 	set tags(value) {
 		if(!(Array.isArray(value) && value.every((entry) => typeof(entry) === 'string'))) 
 			throw new TypeError("MenuItem.tags must be an Array[string]")
-		this.#tags = value
+		this.#tags = value.map(entry => entry.toLowerCase())
 	}
 
 	set id(value) {
@@ -97,7 +97,7 @@ export function removeMenuItem(idx) {
 }
 
 export function getMenu() {
-	return MENU_DB.slice()
+	return MENU_DB.filter((entry) => entry !== null)
 }
 
 export function getFilteredMenu(query, minPrice, maxPrice) {
@@ -147,6 +147,7 @@ export class DBReservation {
 	#name = ""
 	#numMembers = 1
 	#datetime = null
+	#id = -1
 
 	constructor(name, numMembers, datetime) {
 		if(typeof(name) !== "string") throw new TypeError("name must be a string")
@@ -162,16 +163,46 @@ export class DBReservation {
 	get name() { return this.#name }
 	get numMembers() { return this.#numMembers }
 	get datetime() { return this.#datetime }
+	get id() { return this.#id }
+
+	set id(value) {
+
+	}
 
 	static isReservation(obj) {
 		return obj instanceof DBReservation
 	}
 }
 
+const RESERVATION_DB = []
+
 export function postReservation(reservation) {
 	if(!DBReservation.isReservation(reservation)) throw new TypeError("reservation must be a Reservation")
 	if(reservation.datetime < new Date()) throw new Error("Reservation date cannot be before now")
 	
 	alert("Reservation made successfully")
-	console.log(reservation)
+	reservation.id = RESERVATION_DB.length
+	RESERVATION_DB[RESERVATION_DB.length] = reservation
+}
+
+export function getReservations() {
+	return RESERVATION_DB.slice()
+}
+
+export function getFutureReservations() {
+	const currentDate = new Date()
+	currentDate.setHours(0, 0, 0, 0)
+	return RESERVATION_DB.filter((reserve) => {
+		return reserve.date < currentDate
+	})
+}
+
+export function getReservationsByDate(date) {
+	if(!(date instanceof Date)) throw new TypeError("date must be a Date")
+	
+	return RESERVATION_DB.filter((reserve) => {
+		return reserve.date.getYear() == date.getYear() &&
+			reserve.date.getMonth() == date.getMonth() &&
+			reserve.date.getDate() == date.getDate()
+	})
 }
