@@ -53,7 +53,12 @@ export default function AdminMenuItem({ item, onRemove, onChange }) {
 				{
 					item.tags.map((entry, idx) => {
 						return <li key={idx}>
-							<button>
+							<button onClick={() => {
+								const newTags = item.tags.slice()
+								newTags.splice(idx, 1)
+								editMenuItem(item, { "tags": newTags })
+								onChange()
+							}}>
 								X
 							</button>
 							<input placeholder="Tag (simple, sour, etc.)" defaultValue={entry} onKeyDown={(evt) => {
