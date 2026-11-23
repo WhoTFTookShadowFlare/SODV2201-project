@@ -3,6 +3,7 @@ import { getFilteredMenu, getMenu } from "../../DB"
 import MenuItemDisplay from "../components/menu/MenuItemDisplay"
 import MenuSearch from "../components/menu/MenuSearch";
 import { CartContext } from "../context/CartContext";
+import CartContents from "../components/menu/CartContents";
 
 export default function Menu() {
 	const [ showingIngredients, setIngredientsVisible ] = useState(false)
@@ -22,11 +23,14 @@ export default function Menu() {
 			{
 				displayedMenuItems.map((item, idx) => {
 					if(item === null) return <></>
-					return <MenuItemDisplay key={idx} item={item} showIngredients={showingIngredients} onAddedToCart={() => {
-						setCart([...cart, item])
-					}} />
+					return <MenuItemDisplay key={idx} item={item} showIngredients={showingIngredients} >
+						<button onClick={() => {
+							setCart([...cart, item])
+						}}>Add to Cart</button>
+					</MenuItemDisplay>
 				})
 			}
 		</ul>
+		<CartContents showingIngredients={showingIngredients} />
 	</>
 }
