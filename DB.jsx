@@ -186,23 +186,27 @@ export function postReservation(reservation) {
 }
 
 export function getReservations() {
-	return RESERVATION_DB.slice()
+	return RESERVATION_DB.filter(value => value !== null)
 }
 
 export function getFutureReservations() {
 	const currentDate = new Date()
 	currentDate.setHours(0, 0, 0, 0)
-	return RESERVATION_DB.filter((reserve) => {
-		return reserve.date < currentDate
+	return getReservations().filter((reserve) => {
+		return reserve.datetime > currentDate
 	})
 }
 
 export function getReservationsByDate(date) {
 	if(!(date instanceof Date)) throw new TypeError("date must be a Date")
 	
-	return RESERVATION_DB.filter((reserve) => {
-		return reserve.date.getYear() == date.getYear() &&
-			reserve.date.getMonth() == date.getMonth() &&
-			reserve.date.getDate() == date.getDate()
+	return getReservations().filter((reserve) => {
+		return reserve.datetime.getYear() == date.getYear() &&
+			reserve.datetime.getMonth() == date.getMonth() &&
+			reserve.datetime.getDate() == date.getDate()
 	})
+}
+
+export function removeReservation(id) {
+	RESERVATION_DB[idx] = null
 }
