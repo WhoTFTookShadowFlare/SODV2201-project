@@ -58,7 +58,8 @@ CREATE TABLE IF NOT EXISTS Users (
 	`Password` CHAR(100) NOT NULL,
 	`Type` INTEGER NOT NULL,
 
-	CONSTRAINT `fk_userType` FOREIGN KEY(`Type`) REFERENCES `UserType`(`ID`)
+	CONSTRAINT `fk_userType` FOREIGN KEY(`Type`) REFERENCES `UserType`(`ID`),
+	CONSTRAINT `Users_EmailUnique` UNIQUE (EMail)
 );
 
 CREATE TABLE IF NOT EXISTS Reservations (

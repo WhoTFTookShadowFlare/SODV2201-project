@@ -18,6 +18,7 @@ INSERT INTO `Users` (`NameFirst`, `NameLast`, `EMail`, `Password`, `Type`) VALUE
 	(?, ?, ?, ?, 1)
 ;
 
+-- TODO: impl these ones:
 -- Delete user (requires auth)
 DELETE FROM `Users`	WHERE `ID` = ?;
 
