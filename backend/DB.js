@@ -1,3 +1,4 @@
+import loadEnv from './loadEnv.js';
 import { createPool } from 'mysql2/promise';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcrypt';
@@ -32,7 +33,8 @@ export async function getItemIngredients(itemID) {
 	);
 	connection.release();
 
-	return (await results)[0];
+	if((await results)[0].length > 0) return { result: true, ingredients: (await results)[0] }
+	return { result: false, reason: "No item with ID" }
 }
 
 export async function getItemTags(itemID) {
@@ -47,19 +49,21 @@ export async function getItemTags(itemID) {
 	);
 	connection.release();
 
-	return (await results)[0];
+	if((await results)[0].length > 0) return { result: true, tags: (await results)[0] }
+	return { result: false, reason: "No item with ID" }
 }
 
 export async function getItemName(itemID) {
 	if(typeof(itemID) !== "number") throw new TypeError("itemID must be a number");
 	const connection = await POOL.getConnection();
 	const results = connection.query(
-		`SELECT \`Name\` FROM \`Menu\` WHERE ID = ?;`
+		`SELECT \`Name\` FROM \`Menu\` WHERE ID = ?;`,
 		[ itemID ]
 	);
 	connection.release();
 
-	return (await results)[0];
+	if((await results)[0].length > 0) return { result: true, name: (await results)[0][0]["Name"] }
+	return { result: false, reason: "No item with ID" }
 }
 
 export async function getMenuItems() {
