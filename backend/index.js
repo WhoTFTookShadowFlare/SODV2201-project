@@ -2,6 +2,7 @@ import express, { json } from 'express';
 import cors from 'cors';
 import loadEnv from './loadEnv.js';
 import MENU_ROUTER from './menu_endpoints.js'
+import USER_ROUTER from './user_endpoints.js';
 
 const { PORT } = process.env;
 
@@ -11,9 +12,15 @@ const PORT_NUMBER = Number.parseInt(PORT);
 if(isNaN(PORT_NUMBER)) throw new EvalError(".env PORT must be a valid integer");
 
 const APP = express();
-APP.use(cors(), json());
+APP.use((err, req, res, next) => {
+	console.error(err);
+	if(err instanceof TypeError) res.status(400);
+	else res.status(500);
+	res.send(err);
+});
 
 APP.use('/menu', MENU_ROUTER);
+APP.use('/user', USER_ROUTER);
 
 APP.listen(PORT_NUMBER, async (err) => {
 	if(err !== undefined) throw err;

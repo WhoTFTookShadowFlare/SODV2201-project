@@ -123,6 +123,77 @@ export async function loginUser(AccountCredentials) {
 	return { result: true, token };
 }
 
+export async function getUserDetails(UsrToken) {
+	if(typeof(UsrToken) !== "object") throw new TypeError("UsrToken must be an object");
+	if(typeof(UsrToken["token"]) !== "string") throw new TypeError("UsrToken.token must be a string");
+
+	const connection = await POOL.getConnection();
+	try {
+		const Usr = jwt.verify(UsrToken["token"], JWT_PRIVATE);
+		
+		const results = await connection.query(
+			`SELECT \`NameFirst\`, \`NameLast\`, \`EMail\` FROM \`Users\` WHERE \`ID\` = ?;`,
+			[ Usr.uid ]
+		);
+
+		return { result: true, details: results[0][0] }
+	} catch(err) {
+
+	} finally {
+		connection.release();
+	}
+}
+
+export async function updateUserDetails(UsrToken, details) {
+	if(typeof(UsrToken) !== "object") throw new TypeError("UsrToken must be an object");
+	if(typeof(UsrToken["token"]) !== "string") throw new TypeError("UsrToken.token must be a string");
+
+	const connection = await POOL.getConnection();
+	try {
+
+		const Usr = jwt.verify(UsrToken["token"], JWT_PRIVATE);
+		const { NameFirst, NameLast, EMail, Password } = details;
+		
+		if(typeof(NameFirst) === "string") {
+			connection.query(
+				`UPDATE \`Users\` SET \`NameFirst\` = ? WHERE \`ID\` = ?;`,
+				[ NameFirst, Usr.uid ]
+			);
+		}
+		
+		if(typeof(NameLast) === "string") {
+			connection.query(
+				`UPDATE \`Users\` SET \`NameLast\` = ? WHERE \`ID\` = ?;`,
+				[ NameLast, Usr.uid ]
+			);
+		}
+
+		if(typeof(EMail) === "string") {
+			connection.query(
+				`UPDATE \`Users\` SET \`EMail\` = ? WHERE \`ID\` = ?;`,
+				[ EMail, Usr.uid ]
+			);
+		}
+
+		if(typeof(Password) === "string") {
+			const salt = bcrypt.genSaltSync(10);
+			const hash = bcrypt.hashSync(Password, salt);
+
+			connection.query(
+				`UPDATE \`Users\` SET \`Password\` = ? WHERE \`ID\` = ?;`,
+				[ hash, Usr.uid ]
+			);
+		}
+
+		return { result: true }
+	} catch(err) {
+
+	} finally {
+		connection.release();
+	}
+	
+}
+
 export async function deleteUser(UsrToken) {
 	if(typeof(UsrToken) !== "object") throw new TypeError("UsrToken must be an object");
 	if(typeof(UsrToken["token"]) !== "string") throw new TypeError("UsrToken.token must be a string");
