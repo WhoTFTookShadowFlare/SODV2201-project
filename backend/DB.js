@@ -62,6 +62,17 @@ export async function getItemName(itemID) {
 	return (await results)[0];
 }
 
+export async function getMenuItems() {
+	const connection = await POOL.getConnection();
+	const results = connection.query(
+		`SELECT * FROM \`Menu\`;`,
+		[ ]
+	);
+	connection.release();
+
+	return (await results)[0];
+}
+
 export async function registerUser(UserData) {
 	const { NameFirst, NameLast, EMail, Password } = UserData;
 	if(typeof(NameFirst) !== "string") throw new TypeError("NameFirst must be a string");

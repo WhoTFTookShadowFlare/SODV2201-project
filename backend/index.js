@@ -1,7 +1,7 @@
 import express, { json } from 'express';
 import cors from 'cors';
 import loadEnv from './loadEnv.js';
-import { addItemToUserOrder, cancelReservation, createUserOrder, deleteUser, getReservations, getUserOrderItems, loginUser, makeReservation, registerUser } from './DB.js';
+import { addItemToUserOrder, cancelReservation, createUserOrder, deleteUser, getMenuItems, getReservations, getUserOrderItems, loginUser, makeReservation, registerUser } from './DB.js';
 
 const { PORT } = process.env;
 
@@ -16,6 +16,8 @@ APP.use(cors(), json());
 APP.listen(PORT_NUMBER, async (err) => {
 	if(err !== undefined) throw err;
 	console.log(`Started server on http://localhost:${PORT_NUMBER}`);
+
+	console.log(await getMenuItems());
 
 	// const UsrToken = await registerUser({ "NameFirst": "John", "NameLast": "Example", "EMail": "john@example.com", "Password": "testPassword" });
 	const UsrToken = await loginUser({ "EMail": "john@example.com", "Password": "testPassword" });
