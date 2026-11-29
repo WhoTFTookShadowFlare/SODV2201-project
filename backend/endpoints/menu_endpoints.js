@@ -1,4 +1,4 @@
-import { getItemIngredients, getItemName, getItemTags, getMenuItems } from './DB.js';
+import { getItemIngredients, getItemName, getItemTags, getMenuItems } from '../DB.js';
 import express, { json } from 'express';
 
 const MENU_ROUTER = express.Router();

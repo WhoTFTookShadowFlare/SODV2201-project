@@ -1,4 +1,4 @@
-import { deleteUser, getUserDetails, loginUser, registerUser, updateUserDetails } from './DB.js';
+import { deleteUser, getUserDetails, loginUser, registerUser, updateUserDetails } from '../DB.js';
 import express, { json } from 'express';
 
 const USER_ROUTER = express.Router();

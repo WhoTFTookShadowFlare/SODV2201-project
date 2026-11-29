@@ -1,8 +1,9 @@
 import express, { json } from 'express';
 import cors from 'cors';
 import loadEnv from './loadEnv.js';
-import MENU_ROUTER from './menu_endpoints.js'
-import USER_ROUTER from './user_endpoints.js';
+import MENU_ROUTER from './endpoints/menu_endpoints.js';
+import USER_ROUTER from './endpoints/user_endpoints.js';
+import ORDER_ROUTER from './endpoints/order_endpoints.js';
 
 const { PORT } = process.env;
 
@@ -21,6 +22,7 @@ APP.use((err, req, res, next) => {
 
 APP.use('/menu', MENU_ROUTER);
 APP.use('/user', USER_ROUTER);
+APP.use('/order', ORDER_ROUTER);
 
 APP.listen(PORT_NUMBER, async (err) => {
 	if(err !== undefined) throw err;

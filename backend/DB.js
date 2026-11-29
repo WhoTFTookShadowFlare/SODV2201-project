@@ -253,6 +253,30 @@ export async function createUserOrder(UsrToken) {
 	throw new Error("Something went severly wrong...");
 }
 
+export async function cancelOrder(UsrToken, orderID) {
+	if(typeof(UsrToken) !== "object") throw new TypeError("UsrToken must be an object");
+	if(typeof(UsrToken["token"]) !== "string") throw new TypeError("UsrToken.token must be a string");
+
+	if(typeof(orderID) !== "number" || !Number.isInteger(orderID)) throw new TypeError("orderID must be an integer");
+
+	const connection = await POOL.getConnection();
+	try {
+		const Usr = jwt.verify(UsrToken["token"], JWT_PRIVATE);
+		connection.query(
+			`DELETE FROM \`Order\` WHERE \`UserID\` = ? AND \`ID\` = ?;`,
+			[ Usr.uid, orderID ]
+		);
+		return { result: true };
+	} catch(err) {
+		console.log(err);
+		return { result: false, reason: "Invalid UsrToken" };
+	} finally {
+		connection.release();
+	}
+
+	throw new Error("Something went severly wrong...");
+}
+
 export async function addItemToUserOrder(UsrToken, orderID, itemID, count) {
 	if(typeof(UsrToken) !== "object") throw new TypeError("UsrToken must be an object");
 	if(typeof(UsrToken["token"]) !== "string") throw new TypeError("UsrToken.token must be a string");
