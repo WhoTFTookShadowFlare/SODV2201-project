@@ -20,7 +20,7 @@ const POOL = createPool({
 	database: "ResterauntMGMT"
 });
 
-export async function getIngredients(itemID) {
+export async function getItemIngredients(itemID) {
 	if(typeof(itemID) !== "number") throw new TypeError("itemID must be a number");
 	const connection = await POOL.getConnection();
 	const results = connection.query(
@@ -35,7 +35,7 @@ export async function getIngredients(itemID) {
 	return (await results)[0];
 }
 
-export async function getTags(itemID) {
+export async function getItemTags(itemID) {
 	if(typeof(itemID) !== "number") throw new TypeError("itemID must be a number");
 	const connection = await POOL.getConnection();
 	const results = connection.query(
@@ -43,6 +43,18 @@ export async function getTags(itemID) {
 		LEFT JOIN \`MenuItemTags\` ON \`Menu\`.\`ID\` = \`MenuItemTags\`.\`ItemID\`
 		LEFT JOIN \`FoodTags\` ON \`MenuItemTags\`.\`TagID\` = \`FoodTags\`.\`ID\`
 		WHERE \`Menu\`.\`ID\` = ?;`,
+		[ itemID ]
+	);
+	connection.release();
+
+	return (await results)[0];
+}
+
+export async function getItemName(itemID) {
+	if(typeof(itemID) !== "number") throw new TypeError("itemID must be a number");
+	const connection = await POOL.getConnection();
+	const results = connection.query(
+		`SELECT \`Name\` FROM \`Menu\` WHERE ID = ?;`
 		[ itemID ]
 	);
 	connection.release();
@@ -68,14 +80,14 @@ export async function registerUser(UserData) {
 			`,
 			[ NameFirst, NameLast, EMail, hash ]
 		)
-		connection.release();
 		
 		let token = jwt.sign({ uid: (await createResults)[0].insertId }, JWT_PRIVATE, { expiresIn: 1000 * 3600 * 24 * 7 })
-		return { token };
+		return { result: true, token };
 	} catch(err) {
 		console.error(err)
-		connection.release();
 		return { error: "EMail already in use" };
+	} finally {
+		connection.release();
 	}
 }
 
@@ -87,11 +99,192 @@ export async function loginUser(AccountCredentials) {
 	const connection = await POOL.getConnection();
 	const DB_RESULT = (await connection.query(`SELECT \`Password\`, \`ID\` FROM \`Users\` WHERE \`EMail\`=?`, [ EMail ]))[0][0];
 	connection.release();
-	if(typeof(DB_RESULT) === "undefined") return { error: `No account with EMail ${EMail}` };
+	if(typeof(DB_RESULT) === "undefined") return { result: false, reason: `No account with EMail ${EMail}` };
 	const PASSWD_HASH = DB_RESULT["Password"];
 	
 	if(!bcrypt.compareSync(Password, PASSWD_HASH)) return { error: "Incorrect password" };
 
 	let token = jwt.sign({ uid: DB_RESULT["ID"] }, JWT_PRIVATE, { expiresIn: 1000 * 3600 * 24 * 7 });
-	return { token };
+	return { result: true, token };
+}
+
+export async function deleteUser(UsrToken) {
+	if(typeof(UsrToken) !== "object") throw new TypeError("UsrToken must be an object");
+	if(typeof(UsrToken["token"]) !== "string") throw new TypeError("UsrToken.token must be a string");
+
+	try {
+		const Usr = jwt.verify(UsrToken["token"], JWT_PRIVATE);
+		// TODO: User deletion
+	} catch(err) {
+		console.log(err);
+		return false;
+	}
+}
+
+export async function createUserOrder(UsrToken) {
+	if(typeof(UsrToken) !== "object") throw new TypeError("UsrToken must be an object");
+	if(typeof(UsrToken["token"]) !== "string") throw new TypeError("UsrToken.token must be a string");
+
+	const connection = await POOL.getConnection();
+	try {
+		const Usr = jwt.verify(UsrToken["token"], JWT_PRIVATE);
+		const [ results ] = await connection.query(`INSERT INTO \`Order\` (UserID) VALUES (?);`, [ Usr["uid"] ]);
+		return { result: true, orderID: results.insertId };
+	} catch(err) {
+		console.log(err);
+		return { result: false, reason: "Invalid UsrToken" };
+	} finally {
+		connection.release();
+	}
+
+	throw new Error("Something went severly wrong...");
+}
+
+export async function addItemToUserOrder(UsrToken, orderID, itemID, count) {
+	if(typeof(UsrToken) !== "object") throw new TypeError("UsrToken must be an object");
+	if(typeof(UsrToken["token"]) !== "string") throw new TypeError("UsrToken.token must be a string");
+
+	if(typeof(orderID) !== "number" || !Number.isInteger(orderID)) throw new TypeError("orderID must be an intenger");
+	if(typeof(itemID) !== "number" || !Number.isInteger(itemID)) throw new TypeError("itemID must be an integer");
+	if(typeof(count) !== "number" || !Number.isInteger(count)) throw new TypeError("count must be an integer");
+
+	const connection = await POOL.getConnection();
+	try {
+		const Usr = jwt.verify(UsrToken["token"], JWT_PRIVATE);
+		const [ resultOwnerCheck ] = await connection.query(
+			`SELECT \`ID\` FROM \`Order\` WHERE \`UserID\` = ? AND \`ID\` = ?;`,
+			[ Usr["uid"], orderID ]
+		);
+		if(resultOwnerCheck.length === 0) return { result: false, reason: "User does not own that order" };
+
+		const [ itemAlreadyInOrder ] = await connection.query(
+			`SELECT \`Count\` FROM \`OrderEntry\` WHERE \`OrderID\` = ? AND \`ItemID\` = ?;`,
+			[ orderID, itemID ]
+		);
+		if(itemAlreadyInOrder.length > 0) return { result: false, reason: "Item is already in the order" };
+
+		const addItemResult = connection.query(
+			`INSERT INTO \`OrderEntry\` (\`OrderID\`, \`ItemID\`, \`Count\`) VALUES (?, ?, ?)`,
+			[ orderID, itemID, count ]
+		);
+
+		return { result: true };
+	} catch(err) {
+
+		return { result: false, reason: "Invalid UsrToken" }
+	} finally {
+		connection.release();
+	}
+
+	throw new Error("Somethint went severely wrong...");
+}
+
+export async function editItemInUserOrder(UsrToken, orderID, itemID, count) {
+	if(typeof(UsrToken) !== "object") throw new TypeError("UsrToken must be an object");
+	if(typeof(UsrToken["token"]) !== "string") throw new TypeError("UsrToken.token must be a string");
+
+	if(typeof(orderID) !== "number" || !Number.isInteger(orderID)) throw new TypeError("orderID must be an intenger");
+	if(typeof(itemID) !== "number" || !Number.isInteger(itemID)) throw new TypeError("itemID must be an integer");
+	if(typeof(count) !== "number" || !Number.isInteger(count)) throw new TypeError("count must be an integer");
+
+	const connection = await POOL.getConnection();
+	try {
+		const Usr = jwt.verify(UsrToken["token"], JWT_PRIVATE);
+		const [ resultOwnerCheck ] = await connection.query(
+			`SELECT \`ID\` FROM \`Order\` WHERE \`UserID\` = ? AND \`ID\` = ?;`,
+			[ Usr["uid"], orderID ]
+		);
+		if(resultOwnerCheck.length === 0) return { result: false, reason: "User does not own that order" };
+
+		const [ itemAlreadyInOrder ] = await connection.query(
+			`SELECT \`Count\` FROM \`OrderEntry\` WHERE \`OrderID\` = ? AND \`ItemID\` = ?;`,
+			[ orderID, itemID ]
+		);
+		if(itemAlreadyInOrder.length === 0) return { result: false, reason: "Item is not in the order" };
+
+		const editItemResult = connection.query(
+			`UPDATE \`OrderEntry\` SET \`Count\` = ? WHERE \`OrderID\` = ? AND \`ItemID\` = ?;`,
+			[ count, orderID, itemID ]
+		);
+
+		return { result: true };
+	} catch(err) {
+
+		return { result: false, reason: "Invalid UsrToken" }
+	} finally {
+		connection.release();
+	}
+
+	throw new Error("Somethint went severely wrong...");
+}
+
+export async function getUserOrderItems(UsrToken, orderID) {
+	if(typeof(UsrToken) !== "object") throw new TypeError("UsrToken must be an object");
+	if(typeof(UsrToken["token"]) !== "string") throw new TypeError("UsrToken.token must be a string");
+
+	if(typeof(orderID) !== "number" || !Number.isInteger(orderID)) throw new TypeError("orderID must be an intenger");
+
+	const connection = await POOL.getConnection();
+	try {
+		const Usr = jwt.verify(UsrToken["token"], JWT_PRIVATE);
+		const [ resultOwnerCheck ] = await connection.query(
+			`SELECT \`ID\` FROM \`Order\` WHERE \`UserID\` = ? AND \`ID\` = ?;`,
+			[ Usr["uid"], orderID ]
+		);
+		if(resultOwnerCheck.length === 0) return { result: false, reason: "User does not own that order" };
+
+		const [ items ] = await connection.query(
+			`SELECT \`OrderEntry\`.\`Count\`, \`Menu\`.\`ID\` FROM \`OrderEntry\`
+				LEFT JOIN \`Menu\` ON \`OrderEntry\`.\`ItemID\` = \`Menu\`.\`ID\`
+				WHERE OrderID = ?;`,
+			[ orderID ]
+		);
+
+		return { result: true, items };
+	} catch(err) {
+		console.log(err);
+		return { result: false, reason: "Invalid UsrToken" };
+	} finally {
+		connection.release();
+	}
+
+	throw new Error("Something went severly wrong...");
+}
+
+export async function removeItemFromUserOrder(UsrToken, orderID, itemID) {
+	if(typeof(UsrToken) !== "object") throw new TypeError("UsrToken must be an object");
+	if(typeof(UsrToken["token"]) !== "string") throw new TypeError("UsrToken.token must be a string");
+
+	if(typeof(orderID) !== "number" || !Number.isInteger(orderID)) throw new TypeError("orderID must be an intenger");
+	if(typeof(itemID) !== "number" || !Number.isInteger(itemID)) throw new TypeError("itemID must be an integer");
+
+	const connection = await POOL.getConnection();
+	try {
+		const Usr = jwt.verify(UsrToken["token"], JWT_PRIVATE);
+		const [ resultOwnerCheck ] = await connection.query(
+			`SELECT \`ID\` FROM \`Order\` WHERE \`UserID\` = ? AND \`ID\` = ?;`,
+			[ Usr["uid"], orderID ]
+		);
+		if(resultOwnerCheck.length === 0) return { result: false, reason: "User does not own that order" };
+
+		const [ itemAlreadyInOrder ] = await connection.query(
+			`SELECT \`Count\` FROM \`OrderEntry\` WHERE \`OrderID\` = ? AND \`ItemID\` = ?;`,
+			[ orderID, itemID ]
+		);
+		if(itemAlreadyInOrder.length === 0) return { result: false, reason: "Item is not in the order" };
+
+		const rmItemResult = connection.query(
+			`DELETE FROM \`OrderEntry\` WHERE \`orderID\` = ? AND \`itemID\` = ?;`,
+			[ orderID, itemID ]
+		);
+
+		return { result: true };
+	} catch(err) {
+
+		return { result: false, reason: "Invalid UsrToken" }
+	} finally {
+		connection.release();
+	}
+
+	throw new Error("Somethint went severely wrong...");
 }
