@@ -112,12 +112,39 @@ export async function deleteUser(UsrToken) {
 	if(typeof(UsrToken) !== "object") throw new TypeError("UsrToken must be an object");
 	if(typeof(UsrToken["token"]) !== "string") throw new TypeError("UsrToken.token must be a string");
 
+	const connection = await POOL.getConnection();
+
 	try {
 		const Usr = jwt.verify(UsrToken["token"], JWT_PRIVATE);
-		// TODO: User deletion
+		
+		connection.query(
+			`DELETE FROM \`OrderEntry\` WHERE \`OrderID\` IN (
+				SELECT \`ID\` FROM \`Order\` WHERE \`UserID\` = ?
+			);`,
+			[ Usr.uid ]
+		);
+
+		connection.query(
+			`DELETE FROM \`Order\` WHERE \`UserID\` = ?;`,
+			[ Usr.uid ]
+		);
+
+		connection.query(
+			`DELETE FROM \`Reservations\` WHERE \`UserID\` = ?;`,
+			[ Usr.uid ]
+		);
+
+		connection.query(
+			`DELETE FROM \`Users\` WHERE \`ID\` = ?;`,
+			[ Usr.uid ]
+		);
+
+		return { result: true };
 	} catch(err) {
 		console.log(err);
-		return false;
+		return { result: false, reason: "Invalid UsrToken" };
+	} finally {
+		connection.release();
 	}
 }
 
