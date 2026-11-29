@@ -315,3 +315,78 @@ export async function removeItemFromUserOrder(UsrToken, orderID, itemID) {
 
 	throw new Error("Somethint went severely wrong...");
 }
+
+export async function makeReservation(UsrToken, Details) {
+	if(typeof(UsrToken) !== "object") throw new TypeError("UsrToken must be an object");
+	if(typeof(UsrToken["token"]) !== "string") throw new TypeError("UsrToken.token must be a string");
+	
+	const { NumGuests, DateTime } = Details;
+	if(typeof(NumGuests) !== "number" || !Number.isInteger(NumGuests) || NumGuests <= 0) throw new TypeError("NumGuests must be an integer above 0");
+	if(typeof(DateTime) !== "object" || !(DateTime instanceof Date)) throw new TypeError("DateTime must be an instance of Date");
+
+	const connection = await POOL.getConnection();
+	try {
+		const Usr = jwt.verify(UsrToken["token"], JWT_PRIVATE);
+		const [ results ] = await connection.query(
+			`INSERT INTO \`Reservations\` (UserID, NumGuests, DateTime) VALUES (?, ?, ?);`,
+			[
+				Usr["uid"], NumGuests,
+				`${DateTime.getUTCFullYear()}-${DateTime.getUTCMonth()}-${DateTime.getUTCDate()} ${DateTime.getUTCHours()}:${DateTime.getUTCMinutes()}:00`
+			]
+		);
+		return { result: true, reservationID: results.insertId };
+	} catch(err) {
+		console.log(err);
+		return { result: false, reason: "Invalid UsrToken" };
+	} finally {
+		connection.release();
+	}
+
+	throw new Error("Something went severly wrong...");
+}
+
+export async function getReservations(UsrToken) {
+	if(typeof(UsrToken) !== "object") throw new TypeError("UsrToken must be an object");
+	if(typeof(UsrToken["token"]) !== "string") throw new TypeError("UsrToken.token must be a string");
+	
+	const connection = await POOL.getConnection();
+	try {
+		const Usr = jwt.verify(UsrToken["token"], JWT_PRIVATE);
+		const [ results ] = await connection.query(
+			`SELECT \`NumGuests\`, \`DateTime\` FROM \`Reservations\` WHERE \`UserID\` = ?;`,
+			[ Usr.uid ]
+		);
+		return { result: true, reservations: results };
+	} catch(err) {
+		console.log(err);
+		return { result: false, reason: "Invalid UsrToken" };
+	} finally {
+		connection.release();
+	}
+
+	throw new Error("Something went severly wrong...");
+}
+
+export async function cancelReservation(UsrToken, date) {
+	if(typeof(UsrToken) !== "object") throw new TypeError("UsrToken must be an object");
+	if(typeof(UsrToken["token"]) !== "string") throw new TypeError("UsrToken.token must be a string");
+
+	if(typeof(date) !== "object" || !(date instanceof Date)) throw new TypeError("date must be an instance of Date")
+	
+	const connection = await POOL.getConnection();
+	try {
+		const Usr = jwt.verify(UsrToken["token"], JWT_PRIVATE);
+		const [ results ] = await connection.query(
+			`DELETE FROM \`Reservations\` WHERE \`UserID\` = ? AND \`DateTime\` = ?;`,
+			[ Usr.uid, `${date.getUTCFullYear()}-${date.getUTCMonth()}-${date.getUTCDate()} ${date.getUTCHours()}:${date.getUTCMinutes()}:00` ]
+		);
+		return { result: true };
+	} catch(err) {
+		console.log(err);
+		return { result: false, reason: "Invalid UsrToken" };
+	} finally {
+		connection.release();
+	}
+
+	throw new Error("Something went severly wrong...");
+}
