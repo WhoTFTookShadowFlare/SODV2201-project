@@ -1,0 +1,42 @@
+import { cancelReservation, editReservation, getReservations, makeReservation } from '../DB.js';
+import express from 'express';
+
+const RESERVATION_ROUTER = express.Router();
+export default RESERVATION_ROUTER; // Cant use "export default const"
+
+RESERVATION_ROUTER.use(json());
+
+RESERVATION_ROUTER.post("/", async (req, res) => {
+	const { token, NumGuests, DateTime } = req.body;
+	if(typeof(token) !== "string") throw new TypeError("token must be a UserToken");
+	if(typeof(NumGuests) !== "number" || !Number.isInteger(NumGuests) || NumGuests <= 0) throw new TypeError("orderID must be an integer above 0");
+	if(typeof(DateTime) !== "string") throw new TypeError("DateTime must be a valid Date string");
+
+	res.send(await makeReservation({ token }, { NumGuests, DateTime: new Date(DateTime) }))
+});
+
+RESERVATION_ROUTER.get("/", async (req, res) => {
+	const { token } = req.body;
+	if(typeof(token) !== "string") throw new TypeError("token must be a UserToken");
+	
+	res.send(await getReservations({ token }));
+});
+
+RESERVATION_ROUTER.delete("/", async (req, res) => {
+	const { token, DateTime } = req.body;
+	if(typeof(token) !== "string") throw new TypeError("token must be a UserToken");
+	if(typeof(DateTime) !== "string") throw new TypeError("DateTime must be a valid Date string");
+	
+	res.send(await cancelReservation({ token }, new Date(DateTime)));
+});
+
+RESERVATION_ROUTER.patch("/", async (req, res) => {
+	const { token, DateTime, NewDateTime, NewNumGuests } = req.body;
+	if(typeof(token) !== "string") throw new TypeError("token must be a UserToken");
+	if(typeof(DateTime) !== "string") throw new TypeError("DateTime must be a valid Date string");
+	
+	res.send(await editReservation({ token }, new Date(DateTime), {
+		NewDateTime: typeof(NewDateTime) === "undefined" ? undefined : new Date(NewDateTime),
+		NewNumGuests
+	}));
+});

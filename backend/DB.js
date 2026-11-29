@@ -481,7 +481,7 @@ export async function cancelReservation(UsrToken, date) {
 	if(typeof(UsrToken) !== "object") throw new TypeError("UsrToken must be an object");
 	if(typeof(UsrToken["token"]) !== "string") throw new TypeError("UsrToken.token must be a string");
 
-	if(typeof(date) !== "object" || !(date instanceof Date)) throw new TypeError("date must be an instance of Date")
+	if(typeof(date) !== "object" || !(date instanceof Date)) throw new TypeError("date must be an instance of Date");
 	
 	const connection = await POOL.getConnection();
 	try {
@@ -494,6 +494,50 @@ export async function cancelReservation(UsrToken, date) {
 	} catch(err) {
 		console.log(err);
 		return { result: false, reason: "Invalid UsrToken" };
+	} finally {
+		connection.release();
+	}
+
+	throw new Error("Something went severly wrong...");
+}
+
+export async function editReservation(UsrToken, date, changes) {
+	if(typeof(UsrToken) !== "object") throw new TypeError("UsrToken must be an object");
+	if(typeof(UsrToken["token"]) !== "string") throw new TypeError("UsrToken.token must be a string");
+
+	if(typeof(date) !== "object" || !(date instanceof Date)) throw new TypeError("date must be an instance of Date");
+
+	const connection = await POOL.getConnection();
+	try {
+		const Usr = jwt.verify(UsrToken["token"], JWT_PRIVATE);
+		const { NewDateTime, NewNumGuests } = changes;
+
+		if(typeof(NewNumGuests) !== "undefined") {
+			connection.query(
+				`UPDATE \`Reservations\` SET \`NumGuests\` = ? WHERE \`UserID\` = ? AND \`DateTime\` = ?;`,
+				[
+					NewNumGuests, Usr.uid,
+					`${date.getUTCFullYear()}-${date.getUTCMonth()}-${date.getUTCDate()} ${date.getUTCHours()}:${date.getUTCMinutes()}:00`
+				]
+			);
+		}
+
+		// Keep this one last to simplify code
+		if(typeof(NewDateTime) !== "undefined") {
+			connection.query(
+				`UPDATE \`Reservations\` SET \`DateTime\` = ? WHERE \`UserID\` = ? AND \`DateTime\` = ?;`,
+				[
+					`${NewDateTime.getUTCFullYear()}-${NewDateTime.getUTCMonth()}-${NewDateTime.getUTCDate()} ${NewDateTime.getUTCHours()}:${NewDateTime.getUTCMinutes()}:00`,
+					Usr.uid,
+					`${date.getUTCFullYear()}-${date.getUTCMonth()}-${date.getUTCDate()} ${date.getUTCHours()}:${date.getUTCMinutes()}:00`
+				]
+			);
+		}
+
+		return { result: true };
+	} catch(err) {
+
+		return { result: false };
 	} finally {
 		connection.release();
 	}
