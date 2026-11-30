@@ -263,3 +263,60 @@ export async function editItemTags(UsrToken, itemID, tags) {
 	connection.release();
 	return { result: FAILED.length === 0, failed: FAILED, reason: FAILED.length === 0 ? undefined : "Failed to apply all tag edits to the item (are they already listed?)" };
 }
+
+export async function addMenuItem(UsrToken, name, price) {
+	if(typeof(UsrToken) !== "object") throw new TypeError("UsrToken must be an object");
+	if(typeof(UsrToken["token"]) !== "string") throw new TypeError("UsrToken.token must be a string");
+	if(typeof(name) !== "string") throw new TypeError("name must be a string");
+	if(typeof(price) !== "number") throw new TypeError("price must be a number");
+
+	const Usr = jwt.verify(UsrToken["token"], JWT_PRIVATE);
+	if(!isUserAdmin(Usr.uid)) return { result: false, reason: "Permission denied" };
+
+	const connection = await POOL.getConnection();
+	try {
+		const [ results ] = await connection.query(
+			`INSERT INTO \`Menu\` (\`Name\`, \`Price\`) VALUES (?, ?);`,
+			[ name, price ]
+		);
+		return { result: true, itemID: results.insertId };
+	} catch(err) {
+		console.log(err);
+		let reason = "Unknown error";
+		if(name.toLocaleLowerCase() !== name) reason = "name must be lower case";
+		return { result: false, reason};
+	} finally {
+		connection.release();
+	}
+}
+
+export async function rmMenuItem(UsrToken, name) {
+	if(typeof(UsrToken) !== "object") throw new TypeError("UsrToken must be an object");
+	if(typeof(UsrToken["token"]) !== "string") throw new TypeError("UsrToken.token must be a string");
+	if(typeof(name) !== "string") throw new TypeError("name must be a string");
+
+	const Usr = jwt.verify(UsrToken["token"], JWT_PRIVATE);
+	if(!isUserAdmin(Usr.uid)) return { result: false, reason: "Permission denied" };
+
+	const connection = await POOL.getConnection();
+	try {
+		await connection.query(
+			`DELETE FROM \`MenuItemIngredients\` WHERE \`ItemID\` = (SELECT \`ID\` FROM \`Menu\` WHERE \`Name\` = ?);`,
+			[ name ]
+		);
+		await connection.query(
+			`DELETE FROM \`MenuItemTags\` WHERE \`ItemID\` = (SELECT \`ID\` FROM \`Menu\` WHERE \`Name\` = ?);`,
+			[ name ]
+		);
+		const [ results ] = await connection.query(
+			`DELETE FROM \`Menu\` WHERE \`ID\` = (SELECT \`ID\` FROM \`Menu\` WHERE \`Name\` = ?);`,
+			[ name ]
+		);
+		return { result: true };
+	} catch(err) {
+		console.log(err);
+		return { result: false };
+	} finally {
+		connection.release();
+	}
+}
