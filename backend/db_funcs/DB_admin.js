@@ -320,3 +320,61 @@ export async function rmMenuItem(UsrToken, name) {
 		connection.release();
 	}
 }
+
+export async function editMenuItem(UsrToken, name, changes) {
+	if(typeof(UsrToken) !== "object") throw new TypeError("UsrToken must be an object");
+	if(typeof(UsrToken["token"]) !== "string") throw new TypeError("UsrToken.token must be a string");
+	if(typeof(name) !== "string") throw new TypeError("name must be a string");
+
+	const Usr = jwt.verify(UsrToken["token"], JWT_PRIVATE);
+	if(!isUserAdmin(Usr.uid)) return { result: false, reason: "Permission denied" };
+
+	const { newName, newPrice } = changes;
+
+	const connection = await POOL.getConnection();
+	try {
+		if(typeof(newPrice) === "number") {
+			await connection.query(
+				`UPDATE \`Menu\` SET \`Price\` = ? WHERE \`ID\` = (SELECT \`ID\` FROM \`Menu\` WHERE \`Name\` = ?);`,
+				[ Math.round(newPrice * 100) / 100, name ]
+			);
+		}
+
+		if(typeof(newName) === "string") {
+			await connection.query(
+				`UPDATE \`Menu\` SET \`Name\` = ? WHERE \`ID\` = (SELECT \`ID\` FROM \`Menu\` WHERE \`Name\` = ?);`,
+				[ newName, name ]
+			);
+		}
+		return { result: true };
+	} catch(err) {
+		console.log(err);
+		return { result: false };
+	} finally {
+		connection.release();
+	}
+}
+
+export async function forceCancelReservation(UsrToken, userID, DateTime) {
+	if(typeof(UsrToken) !== "object") throw new TypeError("UsrToken must be an object");
+	if(typeof(UsrToken["token"]) !== "string") throw new TypeError("UsrToken.token must be a string");
+	if(typeof(userID) !== "number" || !Number.isInteger(userID)) throw new TypeError("userID must be an integer");
+	if(!(DateTime instanceof Date)) throw new TypeError("DateTime must be an instance of Date");
+
+	const Usr = jwt.verify(UsrToken["token"], JWT_PRIVATE);
+	if(!isUserAdmin(Usr.uid)) return { result: false, reason: "Permission denied" };
+
+	const connection = await POOL.getConnection();
+	try {
+		await connection.query(
+			`DELETE FROM \`Reservations\` WHERE \`UserID\` = ? AND \`DateTime\` = ?`,
+			[ userID, `${DateTime.getUTCFullYear()}-${DateTime.getUTCMonth()}-${DateTime.getUTCDate()} ${DateTime.getUTCHours()}:${DateTime.getUTCMinutes()}:00` ]
+		);
+		return { result: true };
+	} catch(err) {
+		console.log(err);
+		return { result: false };
+	} finally {
+		connection.release();
+	}
+}

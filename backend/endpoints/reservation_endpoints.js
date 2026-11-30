@@ -40,3 +40,13 @@ RESERVATION_ROUTER.patch("/", async (req, res) => {
 		NewNumGuests
 	}));
 });
+
+
+RESERVATION_ROUTER.delete("/force", async (req, res) => {
+	const { token, userID, DateTime } = req.body;
+	if(typeof(token) !== "string") throw new TypeError("token must be a UserToken");
+	if(typeof(userID) !== "number" || !Number.isInteger("userID must be an integer"));
+	if(typeof(DateTime) !== "string") throw new TypeError("DateTime must be a valid Date string");
+	
+	res.send(await forceCancelReservation({ token }, userID, new Date(DateTime)));
+});

@@ -1,5 +1,5 @@
 import { getItemIngredients, getItemName, getItemTags, getMenuItems } from '../db_funcs/DB_public.js';
-import { addIngredients, addMenuItem, addTags, editItemIngredients, editItemTags, rmIngredients, rmMenuItem, rmTags } from '../db_funcs/DB_admin.js';
+import { addIngredients, addMenuItem, addTags, editItemIngredients, editItemTags, editMenuItem, rmIngredients, rmMenuItem, rmTags } from '../db_funcs/DB_admin.js';
 import express from 'express';
 
 const MENU_ROUTER = express.Router();
@@ -107,4 +107,12 @@ MENU_ROUTER.delete("/", async (req, res) => {
 	if(typeof(name) !== "string") throw new TypeError("name must be a string");
 	
 	res.send(await rmMenuItem({ token }, name));
+});
+
+MENU_ROUTER.patch("/", async (req, res) => {
+	const { token, name, newName, newPrice } = req.body;
+	if(typeof(token) !== "string") throw new TypeError("token must be a UserToken");
+	if(typeof(name) !== "string") throw new TypeError("name must be a string");
+	
+	res.send(await editMenuItem({ token }, name, { newName, newPrice }));
 });
