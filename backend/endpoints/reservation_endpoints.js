@@ -1,10 +1,10 @@
-import { cancelReservation, editReservation, getReservations, makeReservation } from '../DB.js';
+import { cancelReservation, editReservation, getReservations, makeReservation } from '../db_funcs/DB_user.js';
 import express from 'express';
 
 const RESERVATION_ROUTER = express.Router();
 export default RESERVATION_ROUTER; // Cant use "export default const"
 
-RESERVATION_ROUTER.use(json());
+RESERVATION_ROUTER.use(express.json());
 
 RESERVATION_ROUTER.post("/", async (req, res) => {
 	const { token, NumGuests, DateTime } = req.body;

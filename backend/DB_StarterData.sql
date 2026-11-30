@@ -11,8 +11,7 @@ INSERT INTO FoodIngredients(`Name`) VALUES
 	('flour'),
 	('sugar'),
 	('egg'),
-	('chocolate'),
-	('milk')
+	('chocolate')
 ;
 
 INSERT INTO FoodTags(`Name`) VALUES
@@ -46,7 +45,7 @@ INSERT INTO MenuItemIngredients(`ItemID`, `IngredientID`) VALUES
 	(3, 5),
 	(4, 5), (4, 6),
 	(5, 7),
-	(6, 7), (6, 8), (6, 9), (6, 10), (6, 11), (6, 12)
+	(6, 7), (6, 8), (6, 9), (6, 10), (6, 11)
 ;
 
 INSERT INTO MenuItemTags(`ItemID`, `TagID`) VALUES

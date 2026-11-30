@@ -1,10 +1,11 @@
-import { deleteUser, getUserDetails, loginUser, registerUser, updateUserDetails } from '../DB.js';
-import express, { json } from 'express';
+import { loginUser, registerUser } from '../db_funcs/DB_public.js';
+import { deleteUser, getUserDetails, updateUserDetails } from '../db_funcs/DB_user.js';
+import express from 'express';
 
 const USER_ROUTER = express.Router();
 export default USER_ROUTER; // Cant use "export default const"
 
-USER_ROUTER.use(json());
+USER_ROUTER.use(express.json());
 
 USER_ROUTER.post("/register", async (req, res) => {
 	const { NameFirst, NameLast, EMail, Password } = req.body;

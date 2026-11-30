@@ -1,10 +1,10 @@
-import { addItemToUserOrder, createUserOrder, editItemInUserOrder, getUserOrderItems } from '../DB.js';
+import { addItemToUserOrder, createUserOrder, editItemInUserOrder, getUserOrderItems } from '../db_funcs/DB_user.js';
 import express from 'express';
 
 const ORDER_ROUTER = express.Router();
 export default ORDER_ROUTER; // Cant use "export default const"
 
-ORDER_ROUTER.use(json());
+ORDER_ROUTER.use(express.json());
 
 ORDER_ROUTER.get("/", async (req, res) => {
 	const { token, orderID } = req.body;

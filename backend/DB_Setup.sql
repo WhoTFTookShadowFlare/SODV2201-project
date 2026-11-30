@@ -3,19 +3,21 @@ use ResterauntMGMT;
 
 -- Enum tables
 CREATE TABLE IF NOT EXISTS FoodIngredients (
-	`ID` INTEGER AUTO_INCREMENT PRIMARY KEY,
+	`ID` INTEGER AUTO_INCREMENT,
 	`Name` VARCHAR(100) NOT NULL,
 
-	CONSTRAINT `FoodIngredients_Name_isLower` CHECK (CRC32(Name) = CRC32(LOWER(Name))),
-	CONSTRAINT `FoodIngredients_Name_noWhitespace` CHECK (INSTR(Name, ' ') = 0)
+	CONSTRAINT `FoodIngredients_Name_isLower` CHECK (CRC32(`Name`) = CRC32(LOWER(`Name`))),
+	CONSTRAINT `FoodIngredients_Name_noWhitespace` CHECK (INSTR(`Name`, ' ') = 0),
+	CONSTRAINT `FoodIngredients_unique` UNIQUE (`Name`)
 );
 
 CREATE TABLE IF NOT EXISTS FoodTags (
-	`ID` INTEGER AUTO_INCREMENT PRIMARY KEY,
+	`ID` INTEGER AUTO_INCREMENT,
 	`Name` VARCHAR(25) NOT NULL,
 
 	CONSTRAINT `FoodTags_Name_isLower` CHECK (CRC32(Name) = CRC32(LOWER(Name))),
-	CONSTRAINT `FoodTags_Name_noWhitespace` CHECK (INSTR(Name, ' ') = 0)
+	CONSTRAINT `FoodTags_Name_noWhitespace` CHECK (INSTR(Name, ' ') = 0),
+	CONSTRAINT `FoodTags_unique` UNIQUE (`Name`)
 );
 
 CREATE TABLE IF NOT EXISTS UserType (
