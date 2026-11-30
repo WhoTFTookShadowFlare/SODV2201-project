@@ -1,5 +1,5 @@
 import { getItemIngredients, getItemName, getItemTags, getMenuItems } from '../db_funcs/DB_public.js';
-import { addIngredients, addTags, rmIngredients, rmTags } from '../db_funcs/DB_admin.js';
+import { addIngredients, addTags, editItemIngredients, editItemTags, rmIngredients, rmTags } from '../db_funcs/DB_admin.js';
 import express from 'express';
 
 const MENU_ROUTER = express.Router();
@@ -72,4 +72,22 @@ MENU_ROUTER.delete("/tags", async (req, res) => {
 	if(!Array.isArray(tags) || !tags.every(entry => typeof(entry) === "string")) throw new TypeError("tags must be an Array[string]");
 
 	res.send(await rmTags({ token }, tags));
+});
+
+MENU_ROUTER.patch("/ingredients", async (req, res) => {
+	const { token, itemID, ingredients } = req.body;
+	if(typeof(token) !== "string") throw new TypeError("token must be a UserToken");
+	if(typeof(itemID) !== "number" || !Number.isInteger(itemID)) throw new TypeError("itemID must be an integer");
+	if(!Array.isArray(ingredients) || !ingredients.every(entry => typeof(entry) === "string")) throw new TypeError("ingredients must be an Array[string]");
+
+	res.send(await editItemIngredients({ token }, itemID, ingredients));
+});
+
+MENU_ROUTER.patch("/tags", async (req, res) => {
+	const { token, itemID, tags } = req.body;
+	if(typeof(token) !== "string") throw new TypeError("token must be a UserToken");
+	if(typeof(itemID) !== "number" || !Number.isInteger(itemID)) throw new TypeError("itemID must be an integer");
+	if(!Array.isArray(tags) || !tags.every(entry => typeof(entry) === "string")) throw new TypeError("tags must be an Array[string]");
+
+	res.send(await editItemTags({ token }, itemID, ingredients));
 });
