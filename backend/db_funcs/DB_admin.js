@@ -173,7 +173,7 @@ export async function editItemIngredients(UsrToken, itemID, ingredients) {
 	const FAILED = [];
 	for(let idx in TO_ADD) {
 		try {
-			connection.query(
+			await connection.query(
 				`INSERT INTO \`MenuItemIngredients\` (\`ItemID\`, \`IngredientID\`) VALUES
 					(
 						?,
@@ -190,11 +190,11 @@ export async function editItemIngredients(UsrToken, itemID, ingredients) {
 	for(let idx in TO_REMOVE) {
 		try {
 			try {
-			connection.query(
-				`DELETE FROM \`MenuItemIngredients\` WHERE \`ItemID\` = ? AND
-					\`IngredientID\` = (SELECT \`ID\` FROM \`FoodIngredients\` WHERE \`Name\` = ?);
-				`,
-				[ itemID, TO_REMOVE[idx] ]
+				await connection.query(
+					`DELETE FROM \`MenuItemIngredients\` WHERE \`ItemID\` = ? AND
+						\`IngredientID\` = (SELECT \`ID\` FROM \`FoodIngredients\` WHERE \`Name\` = ?);
+					`,
+					[ itemID, TO_REMOVE[idx] ]
 			);
 		} catch(err) {
 			FAILED[FAILED.length] = TO_REMOVE[idx];
@@ -229,7 +229,7 @@ export async function editItemTags(UsrToken, itemID, tags) {
 	const FAILED = [];
 	for(let idx in TO_ADD) {
 		try {
-			connection.query(
+			await connection.query(
 				`INSERT INTO \`MenuItemTags\` (\`ItemID\`, \`TagID\`) VALUES
 					(
 						?,
@@ -246,12 +246,12 @@ export async function editItemTags(UsrToken, itemID, tags) {
 	for(let idx in TO_REMOVE) {
 		try {
 			try {
-			connection.query(
-				`DELETE FROM \`MenuItemTags\` WHERE \`ItemID\` = ? AND
-					\`TagID\` = (SELECT \`ID\` FROM \`FoodTags\` WHERE \`Name\` = ?);
-				`,
-				[ itemID, TO_REMOVE[idx] ]
-			);
+				await connection.query(
+					`DELETE FROM \`MenuItemTags\` WHERE \`ItemID\` = ? AND
+						\`TagID\` = (SELECT \`ID\` FROM \`FoodTags\` WHERE \`Name\` = ?);
+					`,
+					[ itemID, TO_REMOVE[idx] ]
+				);
 		} catch(err) {
 			FAILED[FAILED.length] = TO_REMOVE[idx];
 		}

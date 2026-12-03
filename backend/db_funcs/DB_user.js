@@ -1,4 +1,5 @@
 import POOL from './Pool.js';
+import jwt from 'jsonwebtoken';
 
 const { JWT_PRIVATE } = process.env;
 if(typeof(JWT_PRIVATE) !== "string") throw new TypeError(".env must define JWT_PRIVATE");
@@ -35,21 +36,21 @@ export async function updateUserDetails(UsrToken, details) {
 		const { NameFirst, NameLast, EMail, Password } = details;
 		
 		if(typeof(NameFirst) === "string") {
-			connection.query(
+			await connection.query(
 				`UPDATE \`Users\` SET \`NameFirst\` = ? WHERE \`ID\` = ?;`,
 				[ NameFirst, Usr.uid ]
 			);
 		}
 		
 		if(typeof(NameLast) === "string") {
-			connection.query(
+			await connection.query(
 				`UPDATE \`Users\` SET \`NameLast\` = ? WHERE \`ID\` = ?;`,
 				[ NameLast, Usr.uid ]
 			);
 		}
 
 		if(typeof(EMail) === "string") {
-			connection.query(
+			await connection.query(
 				`UPDATE \`Users\` SET \`EMail\` = ? WHERE \`ID\` = ?;`,
 				[ EMail, Usr.uid ]
 			);
@@ -59,7 +60,7 @@ export async function updateUserDetails(UsrToken, details) {
 			const salt = bcrypt.genSaltSync(10);
 			const hash = bcrypt.hashSync(Password, salt);
 
-			connection.query(
+			await connection.query(
 				`UPDATE \`Users\` SET \`Password\` = ? WHERE \`ID\` = ?;`,
 				[ hash, Usr.uid ]
 			);
@@ -83,24 +84,24 @@ export async function deleteUser(UsrToken) {
 	try {
 		const Usr = jwt.verify(UsrToken["token"], JWT_PRIVATE);
 		
-		connection.query(
+		await connection.query(
 			`DELETE FROM \`OrderEntry\` WHERE \`OrderID\` IN (
 				SELECT \`ID\` FROM \`Order\` WHERE \`UserID\` = ?
 			);`,
 			[ Usr.uid ]
 		);
 
-		connection.query(
+		await connection.query(
 			`DELETE FROM \`Order\` WHERE \`UserID\` = ?;`,
 			[ Usr.uid ]
 		);
 
-		connection.query(
+		await connection.query(
 			`DELETE FROM \`Reservations\` WHERE \`UserID\` = ?;`,
 			[ Usr.uid ]
 		);
 
-		connection.query(
+		await connection.query(
 			`DELETE FROM \`Users\` WHERE \`ID\` = ?;`,
 			[ Usr.uid ]
 		);
@@ -142,7 +143,7 @@ export async function cancelOrder(UsrToken, orderID) {
 	const connection = await POOL.getConnection();
 	try {
 		const Usr = jwt.verify(UsrToken["token"], JWT_PRIVATE);
-		connection.query(
+		await connection.query(
 			`DELETE FROM \`Order\` WHERE \`UserID\` = ? AND \`ID\` = ?;`,
 			[ Usr.uid, orderID ]
 		);
@@ -180,7 +181,7 @@ export async function addItemToUserOrder(UsrToken, orderID, itemID, count) {
 		);
 		if(itemAlreadyInOrder.length > 0) return { result: false, reason: "Item is already in the order" };
 
-		const addItemResult = connection.query(
+		const addItemResult = await connection.query(
 			`INSERT INTO \`OrderEntry\` (\`OrderID\`, \`ItemID\`, \`Count\`) VALUES (?, ?, ?)`,
 			[ orderID, itemID, count ]
 		);
@@ -219,7 +220,7 @@ export async function editItemInUserOrder(UsrToken, orderID, itemID, count) {
 		);
 		if(itemAlreadyInOrder.length === 0) return { result: false, reason: "Item is not in the order" };
 
-		const editItemResult = connection.query(
+		const editItemResult = await connection.query(
 			`UPDATE \`OrderEntry\` SET \`Count\` = ? WHERE \`OrderID\` = ? AND \`ItemID\` = ?;`,
 			[ count, orderID, itemID ]
 		);
@@ -290,7 +291,7 @@ export async function removeItemFromUserOrder(UsrToken, orderID, itemID) {
 		);
 		if(itemAlreadyInOrder.length === 0) return { result: false, reason: "Item is not in the order" };
 
-		const rmItemResult = connection.query(
+		const rmItemResult = await connection.query(
 			`DELETE FROM \`OrderEntry\` WHERE \`orderID\` = ? AND \`itemID\` = ?;`,
 			[ orderID, itemID ]
 		);
@@ -310,21 +311,23 @@ export async function makeReservation(UsrToken, Details) {
 	if(typeof(UsrToken) !== "object") throw new TypeError("UsrToken must be an object");
 	if(typeof(UsrToken["token"]) !== "string") throw new TypeError("UsrToken.token must be a string");
 	
-	const { NumGuests, DateTime } = Details;
+	const { NumGuests, DateTime, Event } = Details;
 	if(typeof(NumGuests) !== "number" || !Number.isInteger(NumGuests) || NumGuests <= 0) throw new TypeError("NumGuests must be an integer above 0");
 	if(typeof(DateTime) !== "object" || !(DateTime instanceof Date)) throw new TypeError("DateTime must be an instance of Date");
+	if(typeof(Event) !== "string" && typeof(Event) !== "undefined") throw new TypeError("Event must be a string or undefined");
 
 	const connection = await POOL.getConnection();
 	try {
 		const Usr = jwt.verify(UsrToken["token"], JWT_PRIVATE);
 		const [ results ] = await connection.query(
-			`INSERT INTO \`Reservations\` (UserID, NumGuests, DateTime) VALUES (?, ?, ?);`,
+			`INSERT INTO \`Reservations\` (UserID, NumGuests, DateTime, Event) VALUES (?, ?, ?, ?);`,
 			[
 				Usr["uid"], NumGuests,
-				`${DateTime.getUTCFullYear()}-${DateTime.getUTCMonth()}-${DateTime.getUTCDate()} ${DateTime.getUTCHours()}:${DateTime.getUTCMinutes()}:00`
+				`${DateTime.getUTCFullYear()}-${DateTime.getUTCMonth()}-${DateTime.getUTCDate()} ${DateTime.getUTCHours()}:${DateTime.getUTCMinutes()}:00`,
+				typeof(Event) === "string" ? Event : null
 			]
 		);
-		return { result: true, reservationID: results.insertId };
+		return { result: true };
 	} catch(err) {
 		console.log(err);
 		return { result: false, reason: "Invalid UsrToken" };
@@ -343,7 +346,7 @@ export async function getReservations(UsrToken) {
 	try {
 		const Usr = jwt.verify(UsrToken["token"], JWT_PRIVATE);
 		const [ results ] = await connection.query(
-			`SELECT \`NumGuests\`, \`DateTime\` FROM \`Reservations\` WHERE \`UserID\` = ?;`,
+			`SELECT \`NumGuests\`, \`DateTime\`, \`Event\` FROM \`Reservations\` WHERE \`UserID\` = ?;`,
 			[ Usr.uid ]
 		);
 		return { result: true, reservations: results };
@@ -390,10 +393,10 @@ export async function editReservation(UsrToken, date, changes) {
 	const connection = await POOL.getConnection();
 	try {
 		const Usr = jwt.verify(UsrToken["token"], JWT_PRIVATE);
-		const { NewDateTime, NewNumGuests } = changes;
+		const { NewDateTime, NewNumGuests, NewEvent } = changes;
 
-		if(typeof(NewNumGuests) !== "undefined") {
-			connection.query(
+		if(typeof(NewNumGuests) === "number") {
+			await connection.query(
 				`UPDATE \`Reservations\` SET \`NumGuests\` = ? WHERE \`UserID\` = ? AND \`DateTime\` = ?;`,
 				[
 					NewNumGuests, Usr.uid,
@@ -402,9 +405,27 @@ export async function editReservation(UsrToken, date, changes) {
 			);
 		}
 
+		if(typeof(NewEvent) === "string") {
+			await connection.query(
+				`UPDATE \`Reservations\` SET \`Event\` = ? WHERE \`UserID\` = ? AND \`DateTime\` = ?`,
+				[
+					NewEvent, Usr.uid,
+					`${date.getUTCFullYear()}-${date.getUTCMonth()}-${date.getUTCDate()} ${date.getUTCHours()}:${date.getUTCMinutes()}:00`
+				]
+			);
+		} else if(NewEvent === null) {
+			await connection.query(
+				`UPDATE \`Reservations\` SET \`Event\` = NULL WHERE \`UserID\` = ? AND \`DateTime\` = ?`,
+				[
+					Usr.uid,
+					`${date.getUTCFullYear()}-${date.getUTCMonth()}-${date.getUTCDate()} ${date.getUTCHours()}:${date.getUTCMinutes()}:00`
+				]
+			);
+		}
+
 		// Keep this one last to simplify code
 		if(typeof(NewDateTime) !== "undefined") {
-			connection.query(
+			await connection.query(
 				`UPDATE \`Reservations\` SET \`DateTime\` = ? WHERE \`UserID\` = ? AND \`DateTime\` = ?;`,
 				[
 					`${NewDateTime.getUTCFullYear()}-${NewDateTime.getUTCMonth()}-${NewDateTime.getUTCDate()} ${NewDateTime.getUTCHours()}:${NewDateTime.getUTCMinutes()}:00`,

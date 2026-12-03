@@ -17,7 +17,7 @@ USER_ROUTER.post("/register", async (req, res) => {
 	res.json(await registerUser({ NameFirst, NameLast, EMail, Password }));
 });
 
-USER_ROUTER.get("/login", async (req, res) => {
+USER_ROUTER.post("/login", async (req, res) => {
 	const { EMail, Password } = req.body;
 	if(typeof(EMail) !== "string") throw new TypeError("EMail must be a string");
 	if(typeof(Password) !== "string") throw new TypeError("Password must be a string");
@@ -44,4 +44,12 @@ USER_ROUTER.patch("/details", async (req, res) => {
 	if(typeof(token) !== "string") throw new TypeError("token must be a UserToken");
 
 	res.send(await updateUserDetails({ token }, { NameFirst, NameLast, EMail, Password }));
+});
+
+USER_ROUTER.get("/permissions", async (req, res) => {
+	const { token } = req.body;
+	if(typeof(token) !== "string") throw new TypeError("token must be a UserToken");
+
+	// TODO implement getPermissions
+	res.send({ result: true, permissions: [] });
 });

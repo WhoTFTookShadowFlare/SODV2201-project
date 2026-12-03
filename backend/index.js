@@ -1,5 +1,4 @@
-import express, { json } from 'express';
-import cors from 'cors';
+import express from 'express';
 import loadEnv from './loadEnv.js';
 import MENU_ROUTER from './endpoints/menu_endpoints.js';
 import USER_ROUTER from './endpoints/user_endpoints.js';

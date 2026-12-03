@@ -3,7 +3,7 @@ use ResterauntMGMT;
 
 -- Enum tables
 CREATE TABLE IF NOT EXISTS FoodIngredients (
-	`ID` INTEGER AUTO_INCREMENT,
+	`ID` INTEGER AUTO_INCREMENT PRIMARY KEY,
 	`Name` VARCHAR(100) NOT NULL,
 
 	CONSTRAINT `FoodIngredients_Name_isLower` CHECK (CRC32(`Name`) = CRC32(LOWER(`Name`))),
@@ -12,17 +12,19 @@ CREATE TABLE IF NOT EXISTS FoodIngredients (
 );
 
 CREATE TABLE IF NOT EXISTS FoodTags (
-	`ID` INTEGER AUTO_INCREMENT,
+	`ID` INTEGER AUTO_INCREMENT PRIMARY KEY,
 	`Name` VARCHAR(25) NOT NULL,
 
-	CONSTRAINT `FoodTags_Name_isLower` CHECK (CRC32(Name) = CRC32(LOWER(Name))),
-	CONSTRAINT `FoodTags_Name_noWhitespace` CHECK (INSTR(Name, ' ') = 0),
+	CONSTRAINT `FoodTags_Name_isLower` CHECK (CRC32(`Name`) = CRC32(LOWER(`Name`))),
+	CONSTRAINT `FoodTags_Name_noWhitespace` CHECK (INSTR(`Name`, ' ') = 0),
 	CONSTRAINT `FoodTags_unique` UNIQUE (`Name`)
 );
 
 CREATE TABLE IF NOT EXISTS UserType (
 	`ID` INTEGER AUTO_INCREMENT PRIMARY KEY,
-	`Name` VARCHAR(10) NOT NULL
+	`Name` VARCHAR(10) NOT NULL,
+
+	CONSTRAINT `UserType_unique` UNIQUE (`Name`)
 );
 
 -- Data tables
@@ -31,7 +33,8 @@ CREATE TABLE IF NOT EXISTS Menu (
 	`Name` VARCHAR(100) NOT NULL,
 	`Price` DECIMAL(5, 2) NOT NULL,
 
-	CONSTRAINT `Menu_Name_isLower` CHECK (CRC32(Name) = CRC32(LOWER(Name)))
+	CONSTRAINT `Menu_Name_isLower` CHECK (CRC32(`Name`) = CRC32(LOWER(`Name`))),
+	CONSTRAINT `Menu_Price_isPositive` CHECK (`Price` >= 0)
 );
 
 CREATE TABLE IF NOT EXISTS MenuItemIngredients (
@@ -68,6 +71,7 @@ CREATE TABLE IF NOT EXISTS Reservations (
 	`UserID` INTEGER NOT NULL,
 	`NumGuests` TINYINT UNSIGNED NOT NULL,
 	`DateTime` DATETIME NOT NULL,
+	`Event` VARCHAR(50),
 
 	PRIMARY KEY(`UserID`, `DateTime`),
 

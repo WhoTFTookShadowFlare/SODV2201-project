@@ -8,7 +8,7 @@ if(typeof(JWT_PRIVATE) !== "string") throw new TypeError(".env must define JWT_P
 export async function getItemIngredients(itemID) {
 	if(typeof(itemID) !== "number") throw new TypeError("itemID must be a number");
 	const connection = await POOL.getConnection();
-	const results = connection.query(
+	const results = await connection.query(
 		`SELECT \`FoodIngredients\`.\`Name\` FROM \`Menu\`
 		LEFT JOIN \`MenuItemIngredients\` ON \`Menu\`.\`ID\` = \`MenuItemIngredients\`.\`ItemID\`
 		LEFT JOIN \`FoodIngredients\` ON \`MenuItemIngredients\`.\`IngredientId\` = \`FoodIngredients\`.\`ID\`
@@ -17,14 +17,14 @@ export async function getItemIngredients(itemID) {
 	);
 	connection.release();
 
-	if((await results)[0].length > 0) return { result: true, ingredients: (await results)[0] }
+	if(results[0].length > 0) return { result: true, ingredients: results[0] }
 	return { result: false, reason: "No item with ID" }
 }
 
 export async function getItemTags(itemID) {
 	if(typeof(itemID) !== "number") throw new TypeError("itemID must be a number");
 	const connection = await POOL.getConnection();
-	const results = connection.query(
+	const results = await connection.query(
 		`SELECT \`FoodTags\`.\`Name\` FROM \`Menu\`
 		LEFT JOIN \`MenuItemTags\` ON \`Menu\`.\`ID\` = \`MenuItemTags\`.\`ItemID\`
 		LEFT JOIN \`FoodTags\` ON \`MenuItemTags\`.\`TagID\` = \`FoodTags\`.\`ID\`
@@ -33,32 +33,32 @@ export async function getItemTags(itemID) {
 	);
 	connection.release();
 
-	if((await results)[0].length > 0) return { result: true, tags: (await results)[0] }
+	if((await results)[0].length > 0) return { result: true, tags: results[0] }
 	return { result: false, reason: "No item with ID" }
 }
 
 export async function getItemName(itemID) {
 	if(typeof(itemID) !== "number") throw new TypeError("itemID must be a number");
 	const connection = await POOL.getConnection();
-	const results = connection.query(
+	const results = await connection.query(
 		`SELECT \`Name\` FROM \`Menu\` WHERE ID = ?;`,
 		[ itemID ]
 	);
 	connection.release();
 
-	if((await results)[0].length > 0) return { result: true, name: (await results)[0][0]["Name"] }
+	if(results[0].length > 0) return { result: true, name: results[0][0]["Name"] }
 	return { result: false, reason: "No item with ID" }
 }
 
 export async function getMenuItems() {
 	const connection = await POOL.getConnection();
-	const results = connection.query(
+	const results = await connection.query(
 		`SELECT * FROM \`Menu\`;`,
 		[ ]
 	);
 	connection.release();
 
-	return (await results)[0];
+	return results[0];
 }
 
 export async function registerUser(UserData) {
@@ -73,14 +73,14 @@ export async function registerUser(UserData) {
 
 	const connection = await POOL.getConnection();
 	try {
-		const createResults = connection.query(
+		const createResults = await connection.query(
 			`INSERT INTO \`Users\` (\`NameFirst\`, \`NameLast\`, \`EMail\`, \`Password\`, \`Type\`) VALUES
 			(?, ?, ?, ?, 1)
 			`,
 			[ NameFirst, NameLast, EMail, hash ]
 		)
 		
-		let token = jwt.sign({ uid: (await createResults)[0].insertId }, JWT_PRIVATE, { expiresIn: 1000 * 3600 * 24 * 7 })
+		let token = jwt.sign({ uid: createResults[0].insertId }, JWT_PRIVATE, { expiresIn: 1000 * 3600 * 24 * 7 })
 		return { result: true, token };
 	} catch(err) {
 		console.error(err)
