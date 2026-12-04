@@ -14,19 +14,23 @@ export const SESSION = session({
 });
 
 export function getUserID(token) {
-	if(typeof(token) !== "string") throw new TypeError("token must be a string");
+	if(typeof(token) !== "string") return NaN;
 	return jwt.verify(token, JWT_PRIVATE)["uid"];
 }
 
 export function isUser(req, res, next) {
 	const uid = getUserID(req.session.user);
-	if(typeof(uid) !== "number" && !Number.isInteger(uid)) throw new TypeError("uid must be an integer");
+	if(typeof(uid) !== "number" && !Number.isInteger(uid)) {
+		return res.status(401).send("Must be logged in");
+	}
 	next();
 }
 
 export async function isAdmin(req, res, next) {
 	const uid = getUserID(req.session.user);
-	if(typeof(uid) !== "number" && !Number.isInteger(uid)) throw new TypeError("uid must be an integer");
+	if(typeof(uid) !== "number" || !Number.isInteger(uid)) {
+		return res.status(401).send("Must be logged in");
+	}
 
 	const connection = await POOL.getConnection();
 	const [ result ] = await connection.query(
@@ -35,7 +39,9 @@ export async function isAdmin(req, res, next) {
 			uid
 		]
 	);
-	if(typeof(result[0]) === "undefined") throw new Error(`User ${uid} is not authorized`);
+	if(typeof(result[0]) === "undefined") {
+		return res.status(401).send("Missing required permissions");
+	}
 
 	next();
 }

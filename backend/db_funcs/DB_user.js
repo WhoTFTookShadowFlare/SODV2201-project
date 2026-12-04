@@ -285,7 +285,7 @@ export async function makeReservation(uid, Details) {
 			`INSERT INTO \`Reservations\` (UserID, NumGuests, DateTime, Event) VALUES (?, ?, ?, ?);`,
 			[
 				uid, NumGuests,
-				`${DateTime.getUTCFullYear()}-${DateTime.getUTCMonth()}-${DateTime.getUTCDate()} ${DateTime.getUTCHours()}:${DateTime.getUTCMinutes()}:00`,
+				DateTime.toISOString().slice(0, 19).replace('T', ' '),
 				typeof(Event) === "string" ? Event : null
 			]
 		);
@@ -325,7 +325,7 @@ export async function cancelReservation(uid, date) {
 	try {
 		const [ results ] = await connection.query(
 			`DELETE FROM \`Reservations\` WHERE \`UserID\` = ? AND \`DateTime\` = ?;`,
-			[ uid, `${date.getUTCFullYear()}-${date.getUTCMonth()}-${date.getUTCDate()} ${date.getUTCHours()}:${date.getUTCMinutes()}:00` ]
+			[ uid, DateTime.toISOString().slice(0, 19).replace('T', ' ') ]
 		);
 		return { result: true };
 	} catch(err) {
@@ -350,7 +350,7 @@ export async function editReservation(uid, date, changes) {
 				`UPDATE \`Reservations\` SET \`NumGuests\` = ? WHERE \`UserID\` = ? AND \`DateTime\` = ?;`,
 				[
 					NewNumGuests, uid,
-					`${date.getUTCFullYear()}-${date.getUTCMonth()}-${date.getUTCDate()} ${date.getUTCHours()}:${date.getUTCMinutes()}:00`
+					date.toISOString().slice(0, 19).replace('T', ' ')
 				]
 			);
 		}
@@ -360,7 +360,7 @@ export async function editReservation(uid, date, changes) {
 				`UPDATE \`Reservations\` SET \`Event\` = ? WHERE \`UserID\` = ? AND \`DateTime\` = ?`,
 				[
 					NewEvent, uid,
-					`${date.getUTCFullYear()}-${date.getUTCMonth()}-${date.getUTCDate()} ${date.getUTCHours()}:${date.getUTCMinutes()}:00`
+					date.toISOString().slice(0, 19).replace('T', ' ')
 				]
 			);
 		} else if(NewEvent === null) {
@@ -368,7 +368,7 @@ export async function editReservation(uid, date, changes) {
 				`UPDATE \`Reservations\` SET \`Event\` = NULL WHERE \`UserID\` = ? AND \`DateTime\` = ?`,
 				[
 					uid,
-					`${date.getUTCFullYear()}-${date.getUTCMonth()}-${date.getUTCDate()} ${date.getUTCHours()}:${date.getUTCMinutes()}:00`
+					date.toISOString().slice(0, 19).replace('T', ' ')
 				]
 			);
 		}
@@ -378,9 +378,9 @@ export async function editReservation(uid, date, changes) {
 			await connection.query(
 				`UPDATE \`Reservations\` SET \`DateTime\` = ? WHERE \`UserID\` = ? AND \`DateTime\` = ?;`,
 				[
-					`${NewDateTime.getUTCFullYear()}-${NewDateTime.getUTCMonth()}-${NewDateTime.getUTCDate()} ${NewDateTime.getUTCHours()}:${NewDateTime.getUTCMinutes()}:00`,
+					NewDateTime.toISOString().slice(0, 19).replace('T', ' '),
 					uid,
-					`${date.getUTCFullYear()}-${date.getUTCMonth()}-${date.getUTCDate()} ${date.getUTCHours()}:${date.getUTCMinutes()}:00`
+					date.toISOString().slice(0, 19).replace('T', ' ')
 				]
 			);
 		}

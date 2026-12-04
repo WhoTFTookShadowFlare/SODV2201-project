@@ -14,7 +14,7 @@ RESERVATION_ROUTER.post("/", isUser, async (req, res) => {
 	if(typeof(DateTime) !== "string") throw new TypeError("DateTime must be a valid Date string");
 	if(typeof(Event) !== "string" && typeof(Event) !== "undefined") throw new TypeError("Event must be a string or undefined");
 
-	res.send(await makeReservation(getUserID(req.session.user), { NumGuests, DateTime: new Date(DateTime), Event }))
+	res.send(await makeReservation(getUserID(req.session.user), { NumGuests, DateTime: new Date(DateTime), Event }));
 });
 
 RESERVATION_ROUTER.get("/", isUser, async (req, res) => {

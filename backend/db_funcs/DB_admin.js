@@ -338,7 +338,7 @@ export async function forceCancelReservation(uid, reservationOwnerID, DateTime) 
 	try {
 		await connection.query(
 			`DELETE FROM \`Reservations\` WHERE \`UserID\` = ? AND \`DateTime\` = ?`,
-			[ reservationOwnerID, `${DateTime.getUTCFullYear()}-${DateTime.getUTCMonth()}-${DateTime.getUTCDate()} ${DateTime.getUTCHours()}:${DateTime.getUTCMinutes()}:00` ]
+			[ reservationOwnerID, DateTime.toISOString().slice(0, 19).replace('T', ' ') ]
 		);
 		return { result: true };
 	} catch(err) {
