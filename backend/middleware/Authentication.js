@@ -1,0 +1,41 @@
+import session from 'express-session';
+import { SessionStore } from '../db_funcs/DB_Interface.js';
+import jwt from 'jsonwebtoken';
+import loadEnv from '../loadEnv.js';
+import POOL from '../db_funcs/DB_Interface.js';
+
+const { SESSION_SECRET, JWT_PRIVATE } = process.env;
+
+export const SESSION = session({
+	secret: SESSION_SECRET,
+	store: SessionStore,
+	saveUninitialized: false,
+	resave: true
+});
+
+export function getUserID(token) {
+	if(typeof(token) !== "string") throw new TypeError("token must be a string");
+	return jwt.verify(token, JWT_PRIVATE)["uid"];
+}
+
+export function isUser(req, res, next) {
+	const uid = getUserID(req.session.user);
+	if(typeof(uid) !== "number" && !Number.isInteger(uid)) throw new TypeError("uid must be an integer");
+	next();
+}
+
+export async function isAdmin(req, res, next) {
+	const uid = getUserID(req.session.user);
+	if(typeof(uid) !== "number" && !Number.isInteger(uid)) throw new TypeError("uid must be an integer");
+
+	const connection = await POOL.getConnection();
+	const [ result ] = await connection.query(
+		`SELECT \`ID\` FROM \`Users\` WHERE \`Type\` = (SELECT \`ID\` FROM \`UserType\` WHERE \`Name\` = 'Admin') AND \`ID\` = ?;`,
+		[
+			uid
+		]
+	);
+	if(typeof(result[0]) === "undefined") throw new Error(`User ${uid} is not authorized`);
+
+	next();
+}

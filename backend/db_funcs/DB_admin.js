@@ -1,4 +1,4 @@
-import POOL from './Pool.js';
+import POOL from './DB_Interface.js';
 import jwt from 'jsonwebtoken';
 
 const { JWT_PRIVATE } = process.env;
@@ -40,14 +40,11 @@ async function isUserAdmin(uid) {
 	}
 }
 
-export async function addIngredients(UsrToken, ingredients) {
-	if(typeof(UsrToken) !== "object") throw new TypeError("UsrToken must be an object");
-	if(typeof(UsrToken["token"]) !== "string") throw new TypeError("UsrToken.token must be a string");
+export async function addIngredients(uid, ingredients) {
 	if(!Array.isArray(ingredients) || ingredients.every(entry => typeof(entry) !== "string"))
 		throw new TypeError("tags must be an Array[string]");
 
-	const Usr = jwt.verify(UsrToken["token"], JWT_PRIVATE);
-	if(!isUserAdmin(Usr.uid)) return { result: false, reason: "Permission denied" };
+	if(!isUserAdmin(uid)) return { result: false, reason: "Permission denied" };
 
 	const connection = await POOL.getConnection();
 
@@ -68,14 +65,11 @@ export async function addIngredients(UsrToken, ingredients) {
 	return { result: FAILED.length === 0, failed: FAILED, reason: FAILED.length === 0 ? undefined : "Not everything was added succesfully" };
 }
 
-export async function addTags(UsrToken, tags) {
-	if(typeof(UsrToken) !== "object") throw new TypeError("UsrToken must be an object");
-	if(typeof(UsrToken["token"]) !== "string") throw new TypeError("UsrToken.token must be a string");
+export async function addTags(uid, tags) {
 	if(!Array.isArray(tags) || tags.every(entry => typeof(entry) !== "string"))
 		throw new TypeError("ingredients must be an Array[string]");
 
-	const Usr = jwt.verify(UsrToken["token"], JWT_PRIVATE);
-	if(!isUserAdmin(Usr.uid)) return { result: false, reason: "Permission denied" };
+	if(!isUserAdmin(uid)) return { result: false, reason: "Permission denied" };
 
 	const connection = await POOL.getConnection();
 
@@ -96,14 +90,11 @@ export async function addTags(UsrToken, tags) {
 	return { result: FAILED.length === 0, failed: FAILED, reason: FAILED.length === 0 ? undefined : "Not everything was added succesfully" };
 }
 
-export async function rmIngredients(UsrToken, ingredients) {
-	if(typeof(UsrToken) !== "object") throw new TypeError("UsrToken must be an object");
-	if(typeof(UsrToken["token"]) !== "string") throw new TypeError("UsrToken.token must be a string");
+export async function rmIngredients(uid, ingredients) {
 	if(!Array.isArray(ingredients) || !ingredients.every(entry => typeof(entry) === "string"))
 		throw new TypeError("tags must be an Array[string]");
 
-	const Usr = jwt.verify(UsrToken["token"], JWT_PRIVATE);
-	if(!isUserAdmin(Usr.uid)) return { result: false, reason: "Permission denied" };
+	if(!isUserAdmin(uid)) return { result: false, reason: "Permission denied" };
 
 	const connection = await POOL.getConnection();
 
@@ -124,14 +115,11 @@ export async function rmIngredients(UsrToken, ingredients) {
 	return { result: FAILED.length === 0, failed: FAILED, reason: FAILED.length === 0 ? undefined : "Not everything was removed succesfully (is there a dish with it?)" };
 }
 
-export async function rmTags(UsrToken, tags) {
-	if(typeof(UsrToken) !== "object") throw new TypeError("UsrToken must be an object");
-	if(typeof(UsrToken["token"]) !== "string") throw new TypeError("UsrToken.token must be a string");
+export async function rmTags(uid, tags) {
 	if(!Array.isArray(tags) || !tags.every(entry => typeof(entry) === "string"))
 		throw new TypeError("tags must be an Array[string]");
 
-	const Usr = jwt.verify(UsrToken["token"], JWT_PRIVATE);
-	if(!isUserAdmin(Usr.uid)) return { result: false, reason: "Permission denied" };
+	if(!isUserAdmin(uid)) return { result: false, reason: "Permission denied" };
 
 	const connection = await POOL.getConnection();
 
@@ -152,15 +140,12 @@ export async function rmTags(UsrToken, tags) {
 	return { result: FAILED.length === 0, failed: FAILED, reason: FAILED.length === 0 ? undefined : "Not everything was removed succesfully (is there a dish with it?)" };
 }
 
-export async function editItemIngredients(UsrToken, itemID, ingredients) {
-	if(typeof(UsrToken) !== "object") throw new TypeError("UsrToken must be an object");
-	if(typeof(UsrToken["token"]) !== "string") throw new TypeError("UsrToken.token must be a string");
+export async function editItemIngredients(uid, itemID, ingredients) {
 	if(typeof(itemID) !== "number" || !Number.isInteger(itemID)) throw new TypeError("itemID must be an integer");
 	if(!Array.isArray(ingredients) || !ingredients.every(entry => typeof(entry) === "string"))
 		throw new TypeError("ingredients must be an Array[string]");
 
-	const Usr = jwt.verify(UsrToken["token"], JWT_PRIVATE);
-	if(!isUserAdmin(Usr.uid)) return { result: false, reason: "Permission denied" };
+	if(!isUserAdmin(uid)) return { result: false, reason: "Permission denied" };
 
 	const TO_ADD = [];
 	const TO_REMOVE = [];
@@ -208,15 +193,12 @@ export async function editItemIngredients(UsrToken, itemID, ingredients) {
 	return { result: FAILED.length === 0, failed: FAILED, reason: FAILED.length === 0 ? undefined : "Failed to apply all ingredient edits to the item (are they already listed?)" };
 }
 
-export async function editItemTags(UsrToken, itemID, tags) {
-	if(typeof(UsrToken) !== "object") throw new TypeError("UsrToken must be an object");
-	if(typeof(UsrToken["token"]) !== "string") throw new TypeError("UsrToken.token must be a string");
+export async function editItemTags(uid, itemID, tags) {
 	if(typeof(itemID) !== "number" || !Number.isInteger(itemID)) throw new TypeError("itemID must be an integer");
 	if(!Array.isArray(tags) || !tags.every(entry => typeof(entry) === "string"))
 		throw new TypeError("ingredients must be an Array[string]");
 
-	const Usr = jwt.verify(UsrToken["token"], JWT_PRIVATE);
-	if(!isUserAdmin(Usr.uid)) return { result: false, reason: "Permission denied" };
+	if(!isUserAdmin(uid)) return { result: false, reason: "Permission denied" };
 
 	const TO_ADD = [];
 	const TO_REMOVE = [];
@@ -264,14 +246,11 @@ export async function editItemTags(UsrToken, itemID, tags) {
 	return { result: FAILED.length === 0, failed: FAILED, reason: FAILED.length === 0 ? undefined : "Failed to apply all tag edits to the item (are they already listed?)" };
 }
 
-export async function addMenuItem(UsrToken, name, price) {
-	if(typeof(UsrToken) !== "object") throw new TypeError("UsrToken must be an object");
-	if(typeof(UsrToken["token"]) !== "string") throw new TypeError("UsrToken.token must be a string");
+export async function addMenuItem(uid, name, price) {
 	if(typeof(name) !== "string") throw new TypeError("name must be a string");
 	if(typeof(price) !== "number") throw new TypeError("price must be a number");
 
-	const Usr = jwt.verify(UsrToken["token"], JWT_PRIVATE);
-	if(!isUserAdmin(Usr.uid)) return { result: false, reason: "Permission denied" };
+	if(!isUserAdmin(uid)) return { result: false, reason: "Permission denied" };
 
 	const connection = await POOL.getConnection();
 	try {
@@ -290,13 +269,10 @@ export async function addMenuItem(UsrToken, name, price) {
 	}
 }
 
-export async function rmMenuItem(UsrToken, name) {
-	if(typeof(UsrToken) !== "object") throw new TypeError("UsrToken must be an object");
-	if(typeof(UsrToken["token"]) !== "string") throw new TypeError("UsrToken.token must be a string");
+export async function rmMenuItem(uid, name) {
 	if(typeof(name) !== "string") throw new TypeError("name must be a string");
 
-	const Usr = jwt.verify(UsrToken["token"], JWT_PRIVATE);
-	if(!isUserAdmin(Usr.uid)) return { result: false, reason: "Permission denied" };
+	if(!isUserAdmin(uid)) return { result: false, reason: "Permission denied" };
 
 	const connection = await POOL.getConnection();
 	try {
@@ -321,13 +297,10 @@ export async function rmMenuItem(UsrToken, name) {
 	}
 }
 
-export async function editMenuItem(UsrToken, name, changes) {
-	if(typeof(UsrToken) !== "object") throw new TypeError("UsrToken must be an object");
-	if(typeof(UsrToken["token"]) !== "string") throw new TypeError("UsrToken.token must be a string");
+export async function editMenuItem(uid, name, changes) {
 	if(typeof(name) !== "string") throw new TypeError("name must be a string");
 
-	const Usr = jwt.verify(UsrToken["token"], JWT_PRIVATE);
-	if(!isUserAdmin(Usr.uid)) return { result: false, reason: "Permission denied" };
+	if(!isUserAdmin(uid)) return { result: false, reason: "Permission denied" };
 
 	const { newName, newPrice } = changes;
 
@@ -355,20 +328,17 @@ export async function editMenuItem(UsrToken, name, changes) {
 	}
 }
 
-export async function forceCancelReservation(UsrToken, userID, DateTime) {
-	if(typeof(UsrToken) !== "object") throw new TypeError("UsrToken must be an object");
-	if(typeof(UsrToken["token"]) !== "string") throw new TypeError("UsrToken.token must be a string");
-	if(typeof(userID) !== "number" || !Number.isInteger(userID)) throw new TypeError("userID must be an integer");
+export async function forceCancelReservation(uid, reservationOwnerID, DateTime) {
+	if(typeof(reservationOwnerID) !== "number" || !Number.isInteger(reservationOwnerID)) throw new TypeError("userID must be an integer");
 	if(!(DateTime instanceof Date)) throw new TypeError("DateTime must be an instance of Date");
 
-	const Usr = jwt.verify(UsrToken["token"], JWT_PRIVATE);
-	if(!isUserAdmin(Usr.uid)) return { result: false, reason: "Permission denied" };
+	if(!isUserAdmin(uid)) return { result: false, reason: "Permission denied" };
 
 	const connection = await POOL.getConnection();
 	try {
 		await connection.query(
 			`DELETE FROM \`Reservations\` WHERE \`UserID\` = ? AND \`DateTime\` = ?`,
-			[ userID, `${DateTime.getUTCFullYear()}-${DateTime.getUTCMonth()}-${DateTime.getUTCDate()} ${DateTime.getUTCHours()}:${DateTime.getUTCMinutes()}:00` ]
+			[ reservationOwnerID, `${DateTime.getUTCFullYear()}-${DateTime.getUTCMonth()}-${DateTime.getUTCDate()} ${DateTime.getUTCHours()}:${DateTime.getUTCMinutes()}:00` ]
 		);
 		return { result: true };
 	} catch(err) {

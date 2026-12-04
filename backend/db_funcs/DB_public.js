@@ -1,6 +1,6 @@
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcrypt';
-import POOL from './Pool.js';
+import POOL from './DB_Interface.js';
 
 const { JWT_PRIVATE } = process.env;
 if(typeof(JWT_PRIVATE) !== "string") throw new TypeError(".env must define JWT_PRIVATE");
@@ -84,7 +84,7 @@ export async function registerUser(UserData) {
 		return { result: true, token };
 	} catch(err) {
 		console.error(err)
-		return { error: "EMail already in use" };
+		return { result: false, error: "EMail already in use" };
 	} finally {
 		connection.release();
 	}
@@ -101,7 +101,7 @@ export async function loginUser(AccountCredentials) {
 	if(typeof(DB_RESULT) === "undefined") return { result: false, reason: `No account with EMail ${EMail}` };
 	const PASSWD_HASH = DB_RESULT["Password"];
 	
-	if(!bcrypt.compareSync(Password, PASSWD_HASH)) return { error: "Incorrect password" };
+	if(!bcrypt.compareSync(Password, PASSWD_HASH)) return { result: false, error: "Incorrect password" };
 
 	let token = jwt.sign({ uid: DB_RESULT["ID"] }, JWT_PRIVATE, { expiresIn: 1000 * 3600 * 24 * 7 });
 	return { result: true, token };

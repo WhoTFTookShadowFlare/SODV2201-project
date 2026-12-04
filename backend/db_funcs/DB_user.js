@@ -1,20 +1,15 @@
-import POOL from './Pool.js';
+import POOL from './DB_Interface.js';
 import jwt from 'jsonwebtoken';
 
 const { JWT_PRIVATE } = process.env;
 if(typeof(JWT_PRIVATE) !== "string") throw new TypeError(".env must define JWT_PRIVATE");
 
-export async function getUserDetails(UsrToken) {
-	if(typeof(UsrToken) !== "object") throw new TypeError("UsrToken must be an object");
-	if(typeof(UsrToken["token"]) !== "string") throw new TypeError("UsrToken.token must be a string");
-
+export async function getUserDetails(uid) {
 	const connection = await POOL.getConnection();
 	try {
-		const Usr = jwt.verify(UsrToken["token"], JWT_PRIVATE);
-		
 		const results = await connection.query(
 			`SELECT \`NameFirst\`, \`NameLast\`, \`EMail\` FROM \`Users\` WHERE \`ID\` = ?;`,
-			[ Usr.uid ]
+			[ uid ]
 		);
 
 		return { result: true, details: results[0][0] }
@@ -25,34 +20,29 @@ export async function getUserDetails(UsrToken) {
 	}
 }
 
-export async function updateUserDetails(UsrToken, details) {
-	if(typeof(UsrToken) !== "object") throw new TypeError("UsrToken must be an object");
-	if(typeof(UsrToken["token"]) !== "string") throw new TypeError("UsrToken.token must be a string");
-
+export async function updateUserDetails(uid, details) {
 	const connection = await POOL.getConnection();
 	try {
-
-		const Usr = jwt.verify(UsrToken["token"], JWT_PRIVATE);
 		const { NameFirst, NameLast, EMail, Password } = details;
 		
 		if(typeof(NameFirst) === "string") {
 			await connection.query(
 				`UPDATE \`Users\` SET \`NameFirst\` = ? WHERE \`ID\` = ?;`,
-				[ NameFirst, Usr.uid ]
+				[ NameFirst, uid ]
 			);
 		}
 		
 		if(typeof(NameLast) === "string") {
 			await connection.query(
 				`UPDATE \`Users\` SET \`NameLast\` = ? WHERE \`ID\` = ?;`,
-				[ NameLast, Usr.uid ]
+				[ NameLast, uid ]
 			);
 		}
 
 		if(typeof(EMail) === "string") {
 			await connection.query(
 				`UPDATE \`Users\` SET \`EMail\` = ? WHERE \`ID\` = ?;`,
-				[ EMail, Usr.uid ]
+				[ EMail, uid ]
 			);
 		}
 
@@ -62,7 +52,7 @@ export async function updateUserDetails(UsrToken, details) {
 
 			await connection.query(
 				`UPDATE \`Users\` SET \`Password\` = ? WHERE \`ID\` = ?;`,
-				[ hash, Usr.uid ]
+				[ hash, uid ]
 			);
 		}
 
@@ -115,14 +105,10 @@ export async function deleteUser(UsrToken) {
 	}
 }
 
-export async function createUserOrder(UsrToken) {
-	if(typeof(UsrToken) !== "object") throw new TypeError("UsrToken must be an object");
-	if(typeof(UsrToken["token"]) !== "string") throw new TypeError("UsrToken.token must be a string");
-
+export async function createUserOrder(uid) {
 	const connection = await POOL.getConnection();
 	try {
-		const Usr = jwt.verify(UsrToken["token"], JWT_PRIVATE);
-		const [ results ] = await connection.query(`INSERT INTO \`Order\` (UserID) VALUES (?);`, [ Usr["uid"] ]);
+		const [ results ] = await connection.query(`INSERT INTO \`Order\` (UserID) VALUES (?);`, [ uid ]);
 		return { result: true, orderID: results.insertId };
 	} catch(err) {
 		console.log(err);
@@ -134,18 +120,14 @@ export async function createUserOrder(UsrToken) {
 	throw new Error("Something went severly wrong...");
 }
 
-export async function cancelOrder(UsrToken, orderID) {
-	if(typeof(UsrToken) !== "object") throw new TypeError("UsrToken must be an object");
-	if(typeof(UsrToken["token"]) !== "string") throw new TypeError("UsrToken.token must be a string");
-
+export async function cancelOrder(uid, orderID) {
 	if(typeof(orderID) !== "number" || !Number.isInteger(orderID)) throw new TypeError("orderID must be an integer");
 
 	const connection = await POOL.getConnection();
 	try {
-		const Usr = jwt.verify(UsrToken["token"], JWT_PRIVATE);
 		await connection.query(
 			`DELETE FROM \`Order\` WHERE \`UserID\` = ? AND \`ID\` = ?;`,
-			[ Usr.uid, orderID ]
+			[ uid, orderID ]
 		);
 		return { result: true };
 	} catch(err) {
@@ -158,20 +140,16 @@ export async function cancelOrder(UsrToken, orderID) {
 	throw new Error("Something went severly wrong...");
 }
 
-export async function addItemToUserOrder(UsrToken, orderID, itemID, count) {
-	if(typeof(UsrToken) !== "object") throw new TypeError("UsrToken must be an object");
-	if(typeof(UsrToken["token"]) !== "string") throw new TypeError("UsrToken.token must be a string");
-
+export async function addItemToUserOrder(uid, orderID, itemID, count) {
 	if(typeof(orderID) !== "number" || !Number.isInteger(orderID)) throw new TypeError("orderID must be an intenger");
 	if(typeof(itemID) !== "number" || !Number.isInteger(itemID)) throw new TypeError("itemID must be an integer");
 	if(typeof(count) !== "number" || !Number.isInteger(count)) throw new TypeError("count must be an integer");
 
 	const connection = await POOL.getConnection();
 	try {
-		const Usr = jwt.verify(UsrToken["token"], JWT_PRIVATE);
 		const [ resultOwnerCheck ] = await connection.query(
 			`SELECT \`ID\` FROM \`Order\` WHERE \`UserID\` = ? AND \`ID\` = ?;`,
-			[ Usr["uid"], orderID ]
+			[ uid, orderID ]
 		);
 		if(resultOwnerCheck.length === 0) return { result: false, reason: "User does not own that order" };
 
@@ -197,20 +175,16 @@ export async function addItemToUserOrder(UsrToken, orderID, itemID, count) {
 	throw new Error("Somethint went severely wrong...");
 }
 
-export async function editItemInUserOrder(UsrToken, orderID, itemID, count) {
-	if(typeof(UsrToken) !== "object") throw new TypeError("UsrToken must be an object");
-	if(typeof(UsrToken["token"]) !== "string") throw new TypeError("UsrToken.token must be a string");
-
+export async function editItemInUserOrder(uid, orderID, itemID, count) {
 	if(typeof(orderID) !== "number" || !Number.isInteger(orderID)) throw new TypeError("orderID must be an intenger");
 	if(typeof(itemID) !== "number" || !Number.isInteger(itemID)) throw new TypeError("itemID must be an integer");
 	if(typeof(count) !== "number" || !Number.isInteger(count)) throw new TypeError("count must be an integer");
 
 	const connection = await POOL.getConnection();
 	try {
-		const Usr = jwt.verify(UsrToken["token"], JWT_PRIVATE);
 		const [ resultOwnerCheck ] = await connection.query(
 			`SELECT \`ID\` FROM \`Order\` WHERE \`UserID\` = ? AND \`ID\` = ?;`,
-			[ Usr["uid"], orderID ]
+			[ uid, orderID ]
 		);
 		if(resultOwnerCheck.length === 0) return { result: false, reason: "User does not own that order" };
 
@@ -236,18 +210,14 @@ export async function editItemInUserOrder(UsrToken, orderID, itemID, count) {
 	throw new Error("Somethint went severely wrong...");
 }
 
-export async function getUserOrderItems(UsrToken, orderID) {
-	if(typeof(UsrToken) !== "object") throw new TypeError("UsrToken must be an object");
-	if(typeof(UsrToken["token"]) !== "string") throw new TypeError("UsrToken.token must be a string");
-
+export async function getUserOrderItems(uid, orderID) {
 	if(typeof(orderID) !== "number" || !Number.isInteger(orderID)) throw new TypeError("orderID must be an intenger");
 
 	const connection = await POOL.getConnection();
 	try {
-		const Usr = jwt.verify(UsrToken["token"], JWT_PRIVATE);
 		const [ resultOwnerCheck ] = await connection.query(
 			`SELECT \`ID\` FROM \`Order\` WHERE \`UserID\` = ? AND \`ID\` = ?;`,
-			[ Usr["uid"], orderID ]
+			[ uid, orderID ]
 		);
 		if(resultOwnerCheck.length === 0) return { result: false, reason: "User does not own that order" };
 
@@ -269,19 +239,15 @@ export async function getUserOrderItems(UsrToken, orderID) {
 	throw new Error("Something went severly wrong...");
 }
 
-export async function removeItemFromUserOrder(UsrToken, orderID, itemID) {
-	if(typeof(UsrToken) !== "object") throw new TypeError("UsrToken must be an object");
-	if(typeof(UsrToken["token"]) !== "string") throw new TypeError("UsrToken.token must be a string");
-
+export async function removeItemFromUserOrder(uid, orderID, itemID) {
 	if(typeof(orderID) !== "number" || !Number.isInteger(orderID)) throw new TypeError("orderID must be an intenger");
 	if(typeof(itemID) !== "number" || !Number.isInteger(itemID)) throw new TypeError("itemID must be an integer");
 
 	const connection = await POOL.getConnection();
 	try {
-		const Usr = jwt.verify(UsrToken["token"], JWT_PRIVATE);
 		const [ resultOwnerCheck ] = await connection.query(
 			`SELECT \`ID\` FROM \`Order\` WHERE \`UserID\` = ? AND \`ID\` = ?;`,
-			[ Usr["uid"], orderID ]
+			[ uid, orderID ]
 		);
 		if(resultOwnerCheck.length === 0) return { result: false, reason: "User does not own that order" };
 
@@ -307,10 +273,7 @@ export async function removeItemFromUserOrder(UsrToken, orderID, itemID) {
 	throw new Error("Somethint went severely wrong...");
 }
 
-export async function makeReservation(UsrToken, Details) {
-	if(typeof(UsrToken) !== "object") throw new TypeError("UsrToken must be an object");
-	if(typeof(UsrToken["token"]) !== "string") throw new TypeError("UsrToken.token must be a string");
-	
+export async function makeReservation(uid, Details) {
 	const { NumGuests, DateTime, Event } = Details;
 	if(typeof(NumGuests) !== "number" || !Number.isInteger(NumGuests) || NumGuests <= 0) throw new TypeError("NumGuests must be an integer above 0");
 	if(typeof(DateTime) !== "object" || !(DateTime instanceof Date)) throw new TypeError("DateTime must be an instance of Date");
@@ -318,11 +281,10 @@ export async function makeReservation(UsrToken, Details) {
 
 	const connection = await POOL.getConnection();
 	try {
-		const Usr = jwt.verify(UsrToken["token"], JWT_PRIVATE);
 		const [ results ] = await connection.query(
 			`INSERT INTO \`Reservations\` (UserID, NumGuests, DateTime, Event) VALUES (?, ?, ?, ?);`,
 			[
-				Usr["uid"], NumGuests,
+				uid, NumGuests,
 				`${DateTime.getUTCFullYear()}-${DateTime.getUTCMonth()}-${DateTime.getUTCDate()} ${DateTime.getUTCHours()}:${DateTime.getUTCMinutes()}:00`,
 				typeof(Event) === "string" ? Event : null
 			]
@@ -338,16 +300,12 @@ export async function makeReservation(UsrToken, Details) {
 	throw new Error("Something went severly wrong...");
 }
 
-export async function getReservations(UsrToken) {
-	if(typeof(UsrToken) !== "object") throw new TypeError("UsrToken must be an object");
-	if(typeof(UsrToken["token"]) !== "string") throw new TypeError("UsrToken.token must be a string");
-	
+export async function getReservations(uid) {
 	const connection = await POOL.getConnection();
 	try {
-		const Usr = jwt.verify(UsrToken["token"], JWT_PRIVATE);
 		const [ results ] = await connection.query(
 			`SELECT \`NumGuests\`, \`DateTime\`, \`Event\` FROM \`Reservations\` WHERE \`UserID\` = ?;`,
-			[ Usr.uid ]
+			[ uid ]
 		);
 		return { result: true, reservations: results };
 	} catch(err) {
@@ -360,18 +318,14 @@ export async function getReservations(UsrToken) {
 	throw new Error("Something went severly wrong...");
 }
 
-export async function cancelReservation(UsrToken, date) {
-	if(typeof(UsrToken) !== "object") throw new TypeError("UsrToken must be an object");
-	if(typeof(UsrToken["token"]) !== "string") throw new TypeError("UsrToken.token must be a string");
-
+export async function cancelReservation(uid, date) {
 	if(typeof(date) !== "object" || !(date instanceof Date)) throw new TypeError("date must be an instance of Date");
 	
 	const connection = await POOL.getConnection();
 	try {
-		const Usr = jwt.verify(UsrToken["token"], JWT_PRIVATE);
 		const [ results ] = await connection.query(
 			`DELETE FROM \`Reservations\` WHERE \`UserID\` = ? AND \`DateTime\` = ?;`,
-			[ Usr.uid, `${date.getUTCFullYear()}-${date.getUTCMonth()}-${date.getUTCDate()} ${date.getUTCHours()}:${date.getUTCMinutes()}:00` ]
+			[ uid, `${date.getUTCFullYear()}-${date.getUTCMonth()}-${date.getUTCDate()} ${date.getUTCHours()}:${date.getUTCMinutes()}:00` ]
 		);
 		return { result: true };
 	} catch(err) {
@@ -384,22 +338,18 @@ export async function cancelReservation(UsrToken, date) {
 	throw new Error("Something went severly wrong...");
 }
 
-export async function editReservation(UsrToken, date, changes) {
-	if(typeof(UsrToken) !== "object") throw new TypeError("UsrToken must be an object");
-	if(typeof(UsrToken["token"]) !== "string") throw new TypeError("UsrToken.token must be a string");
-
+export async function editReservation(uid, date, changes) {
 	if(typeof(date) !== "object" || !(date instanceof Date)) throw new TypeError("date must be an instance of Date");
 
 	const connection = await POOL.getConnection();
 	try {
-		const Usr = jwt.verify(UsrToken["token"], JWT_PRIVATE);
 		const { NewDateTime, NewNumGuests, NewEvent } = changes;
 
 		if(typeof(NewNumGuests) === "number") {
 			await connection.query(
 				`UPDATE \`Reservations\` SET \`NumGuests\` = ? WHERE \`UserID\` = ? AND \`DateTime\` = ?;`,
 				[
-					NewNumGuests, Usr.uid,
+					NewNumGuests, uid,
 					`${date.getUTCFullYear()}-${date.getUTCMonth()}-${date.getUTCDate()} ${date.getUTCHours()}:${date.getUTCMinutes()}:00`
 				]
 			);
@@ -409,7 +359,7 @@ export async function editReservation(UsrToken, date, changes) {
 			await connection.query(
 				`UPDATE \`Reservations\` SET \`Event\` = ? WHERE \`UserID\` = ? AND \`DateTime\` = ?`,
 				[
-					NewEvent, Usr.uid,
+					NewEvent, uid,
 					`${date.getUTCFullYear()}-${date.getUTCMonth()}-${date.getUTCDate()} ${date.getUTCHours()}:${date.getUTCMinutes()}:00`
 				]
 			);
@@ -417,7 +367,7 @@ export async function editReservation(UsrToken, date, changes) {
 			await connection.query(
 				`UPDATE \`Reservations\` SET \`Event\` = NULL WHERE \`UserID\` = ? AND \`DateTime\` = ?`,
 				[
-					Usr.uid,
+					uid,
 					`${date.getUTCFullYear()}-${date.getUTCMonth()}-${date.getUTCDate()} ${date.getUTCHours()}:${date.getUTCMinutes()}:00`
 				]
 			);
@@ -429,7 +379,7 @@ export async function editReservation(UsrToken, date, changes) {
 				`UPDATE \`Reservations\` SET \`DateTime\` = ? WHERE \`UserID\` = ? AND \`DateTime\` = ?;`,
 				[
 					`${NewDateTime.getUTCFullYear()}-${NewDateTime.getUTCMonth()}-${NewDateTime.getUTCDate()} ${NewDateTime.getUTCHours()}:${NewDateTime.getUTCMinutes()}:00`,
-					Usr.uid,
+					uid,
 					`${date.getUTCFullYear()}-${date.getUTCMonth()}-${date.getUTCDate()} ${date.getUTCHours()}:${date.getUTCMinutes()}:00`
 				]
 			);

@@ -4,6 +4,8 @@ import MENU_ROUTER from './endpoints/menu_endpoints.js';
 import USER_ROUTER from './endpoints/user_endpoints.js';
 import ORDER_ROUTER from './endpoints/order_endpoints.js';
 import RESERVATION_ROUTER from './endpoints/reservation_endpoints.js';
+import session from 'express-session';
+import { SESSION } from './middleware/Authentication.js';
 
 const { PORT } = process.env;
 
@@ -13,6 +15,10 @@ const PORT_NUMBER = Number.parseInt(PORT);
 if(isNaN(PORT_NUMBER)) throw new EvalError(".env PORT must be a valid integer");
 
 const APP = express();
+
+APP.use(express.json());
+APP.use(SESSION);
+
 APP.use((err, req, res, next) => {
 	console.error(err);
 	if(err instanceof TypeError) res.status(400);

@@ -94,3 +94,10 @@ CREATE TABLE IF NOT EXISTS `OrderEntry` (
 	CONSTRAINT `fk_OrderEntry_ItemID` FOREIGN KEY(`ItemID`) REFERENCES `Menu`(`ID`),
 	CONSTRAINT `fk_OrderEntry_OrderID` FOREIGN KEY(`OrderID`) REFERENCES `Order`(`ID`)
 );
+
+-- Session table
+CREATE TABLE IF NOT EXISTS `Sessions` (
+	`Data` mediumtext COLLATE utf8mb4_bin,
+	`Expires` INT(11) UNSIGNED NOT NULL,
+	`SessionID` VARCHAR(128) COLLATE utf8mb4_bin NOT NULL PRIMARY KEY,
+);

@@ -1,5 +1,7 @@
+import MySQLStore from 'express-mysql-session';
 import loadEnv from '../loadEnv.js';
 import { createPool } from 'mysql2/promise';
+import session from 'express-session';
 
 const { DB_IP, DB_USER, DB_PASSWD } = process.env;
 if(typeof(DB_IP) !== "string") throw new TypeError(".env must define DB_IP");
@@ -18,3 +20,15 @@ const POOL = createPool({
 	database: "ResterauntMGMT"
 });
 export default POOL;
+
+export const SessionStore = new (MySQLStore(session))({
+	createDatabaseTable: false,
+	schema: {
+		tableName: "Sessions",
+		columnNames: {
+			data: "Data",
+			expires: "Expires",
+			session_id: "SessionID"
+		}
+	}
+}, POOL);

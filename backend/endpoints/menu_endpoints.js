@@ -1,6 +1,7 @@
 import { getItemIngredients, getItemName, getItemTags, getMenuItems } from '../db_funcs/DB_public.js';
 import { addIngredients, addMenuItem, addTags, editItemIngredients, editItemTags, editMenuItem, rmIngredients, rmMenuItem, rmTags } from '../db_funcs/DB_admin.js';
 import express from 'express';
+import { getUserID, isAdmin, isUser } from '../middleware/Authentication.js';
 
 const MENU_ROUTER = express.Router();
 export default MENU_ROUTER; // Cant use "export default const"
@@ -12,7 +13,7 @@ MENU_ROUTER.get("/", async (req, res) => {
 });
 
 MENU_ROUTER.get("/tags", async (req, res) => {
-	const { ItemID } = req.body;
+	const ItemID = parseInt(req.query.ItemID);
 	if(typeof(ItemID) !== "number" || !Number.isInteger(ItemID)) {
 		res.status(400).send("ItemID must be an integer");
 		return;
@@ -22,7 +23,7 @@ MENU_ROUTER.get("/tags", async (req, res) => {
 });
 
 MENU_ROUTER.get("/ingredients", async (req, res) => {
-	const { ItemID } = req.body;
+	const ItemID = parseInt(req.query.ItemID);
 	if(typeof(ItemID) !== "number" || !Number.isInteger(ItemID)) {
 		res.status(400).send("ItemID must be an integer");
 		return;
@@ -32,7 +33,7 @@ MENU_ROUTER.get("/ingredients", async (req, res) => {
 });
 
 MENU_ROUTER.get("/name", async (req, res) => {
-	const { ItemID } = req.body;
+	const ItemID = parseInt(req.query.ItemID);
 	if(typeof(ItemID) !== "number" || !Number.isInteger(ItemID)) {
 		res.status(400).send("ItemID must be an integer");
 		return;
@@ -42,77 +43,70 @@ MENU_ROUTER.get("/name", async (req, res) => {
 });
 
 
-MENU_ROUTER.post("/ingredients", async (req, res) => {
-	const { token, ingredients } = req.body;
-	if(typeof(token) !== "string") throw new TypeError("token must be a UserToken");
+MENU_ROUTER.post("/ingredients", isAdmin, async (req, res) => {
+	const { ingredients } = req.body;
 	if(!Array.isArray(ingredients) || !ingredients.every(entry => typeof(entry) === "string")) throw new TypeError("ingredients must be an Array[string]");
 
-	res.send(await addIngredients({ token }, ingredients));
+	res.send(await addIngredients(getUserID(req.session.user), ingredients));
 });
 
-MENU_ROUTER.post("/tags", async (req, res) => {
-	const { token, tags } = req.body;
-	if(typeof(token) !== "string") throw new TypeError("token must be a UserToken");
+MENU_ROUTER.post("/tags", isAdmin, async (req, res) => {
+	const { tags } = req.body;
 	if(!Array.isArray(tags) || !tags.every(entry => typeof(entry) === "string")) throw new TypeError("tags must be an Array[string]");
 
-	res.send(await addTags({ token }, tags));
+	res.send(await addTags(getUserID(req.session.user), tags));
 });
 
-MENU_ROUTER.delete("/ingredients", async (req, res) => {
-	const { token, ingredients } = req.body;
-	if(typeof(token) !== "string") throw new TypeError("token must be a UserToken");
+MENU_ROUTER.delete("/ingredients", isAdmin, async (req, res) => {
+	const { ingredients } = req.body;
 	if(!Array.isArray(ingredients) || !ingredients.every(entry => typeof(entry) === "string")) throw new TypeError("ingredients must be an Array[string]");
 
-	res.send(await rmIngredients({ token }, ingredients));
+	res.send(await rmIngredients(getUserID(req.session.user), ingredients));
 });
 
-MENU_ROUTER.delete("/tags", async (req, res) => {
-	const { token, tags } = req.body;
-	if(typeof(token) !== "string") throw new TypeError("token must be a UserToken");
+MENU_ROUTER.delete("/tags", isAdmin, async (req, res) => {
+	const { tags } = req.body;
 	if(!Array.isArray(tags) || !tags.every(entry => typeof(entry) === "string")) throw new TypeError("tags must be an Array[string]");
 
-	res.send(await rmTags({ token }, tags));
+	res.send(await rmTags(getUserID(req.session.user), tags));
 });
 
-MENU_ROUTER.patch("/ingredients", async (req, res) => {
-	const { token, itemID, ingredients } = req.body;
-	if(typeof(token) !== "string") throw new TypeError("token must be a UserToken");
+MENU_ROUTER.patch("/ingredients", isAdmin, async (req, res) => {
+	const { itemID, ingredients } = req.body;
 	if(typeof(itemID) !== "number" || !Number.isInteger(itemID)) throw new TypeError("itemID must be an integer");
 	if(!Array.isArray(ingredients) || !ingredients.every(entry => typeof(entry) === "string")) throw new TypeError("ingredients must be an Array[string]");
 
-	res.send(await editItemIngredients({ token }, itemID, ingredients));
+	res.send(await editItemIngredients(getUserID(req.session.user), itemID, ingredients));
 });
 
-MENU_ROUTER.patch("/tags", async (req, res) => {
-	const { token, itemID, tags } = req.body;
-	if(typeof(token) !== "string") throw new TypeError("token must be a UserToken");
+MENU_ROUTER.patch("/tags", isAdmin, async (req, res) => {
+	const { itemID, tags } = req.body;
 	if(typeof(itemID) !== "number" || !Number.isInteger(itemID)) throw new TypeError("itemID must be an integer");
 	if(!Array.isArray(tags) || !tags.every(entry => typeof(entry) === "string")) throw new TypeError("tags must be an Array[string]");
 
-	res.send(await editItemTags({ token }, itemID, ingredients));
+	res.send(await editItemTags(getUserID(req.session.user), itemID, ingredients));
 });
 
-MENU_ROUTER.post("/", async (req, res) => {
-	const { token, name, price } = req.body;
-	if(typeof(token) !== "string") throw new TypeError("token must be a UserToken");
+MENU_ROUTER.post("/", isAdmin, async (req, res) => {
+	const { name, price } = req.body;
 	if(typeof(name) !== "string") throw new TypeError("name must be a string");
 	if(typeof(price) !== "number") throw new TypeError("price must be a number");
 
-	res.send(await addMenuItem({ token }, name, Math.round(price * 100) / 100));
+	res.send(await addMenuItem(getUserID(req.session.user), name, Math.round(price * 100) / 100));
 });
 
-MENU_ROUTER.delete("/", async (req, res) => {
-	const { token, name, price } = req.body;
-	if(typeof(token) !== "string") throw new TypeError("token must be a UserToken");
+MENU_ROUTER.delete("/", isAdmin, async (req, res) => {
+	const { name } = req.body;
 	if(typeof(name) !== "string") throw new TypeError("name must be a string");
 	
-	res.send(await rmMenuItem({ token }, name));
+	res.send(await rmMenuItem(getUserID(req.session.user), name));
 });
 
-MENU_ROUTER.patch("/", async (req, res) => {
-	const { token, name, newName, newPrice } = req.body;
-	if(typeof(token) !== "string") throw new TypeError("token must be a UserToken");
+MENU_ROUTER.patch("/", isAdmin, async (req, res) => {
+	const { name, newName, newPrice } = req.body;
 	if(typeof(name) !== "string") throw new TypeError("name must be a string");
+	if(typeof(newName) !== "string" && typeof(newName) !== "undefined") throw new TypeError("newName must be a string or undefined");
+	if(typeof(newPrice) !== "number" && typeof(newPrice) !== "undefined") throw new TypeError("newPrice must be a string or undefined");
 	
-	res.send(await editMenuItem({ token }, name, { newName, newPrice }));
+	res.send(await editMenuItem(getUserID(req.session.user), name, { newName, newPrice }));
 });
