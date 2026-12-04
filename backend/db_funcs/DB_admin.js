@@ -23,7 +23,7 @@ async function setupAdminTypeIdx() {
 }
 setupAdminTypeIdx();
 
-async function isUserAdmin(uid) {
+export async function isUserAdmin(uid) {
 	setupAdminTypeIdx();
 
 	const connection = await POOL.getConnection();

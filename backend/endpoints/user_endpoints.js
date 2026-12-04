@@ -2,6 +2,7 @@ import { loginUser, registerUser } from '../db_funcs/DB_public.js';
 import { deleteUser, getUserDetails, updateUserDetails } from '../db_funcs/DB_user.js';
 import express from 'express';
 import { getUserID, isAdmin, isUser, SESSION } from '../middleware/Authentication.js';
+import { isUserAdmin } from '../db_funcs/DB_admin.js';
 
 const USER_ROUTER = express.Router();
 export default USER_ROUTER; // Cant use "export default const"
@@ -60,10 +61,6 @@ USER_ROUTER.patch("/details", isUser, async (req, res) => {
 	res.send(await updateUserDetails(getUserID(req.session.user), { NameFirst, NameLast, EMail, Password }));
 });
 
-USER_ROUTER.get("/permissions", async (req, res) => {
-	const { token } = req.body;
-	if(typeof(token) !== "string") throw new TypeError("token must be a UserToken");
-
-	// TODO implement getPermissions
-	res.send({ result: true, permissions: [] });
+USER_ROUTER.get("/permissions", isUser, async (req, res) => {
+	res.send({ result: true, permission: await isUserAdmin(getUserID(req.session.user)) });
 });
