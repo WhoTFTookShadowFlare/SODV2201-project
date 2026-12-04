@@ -125,6 +125,15 @@ export async function cancelOrder(uid, orderID) {
 
 	const connection = await POOL.getConnection();
 	try {
+		const [ result ] = await connection.query(
+			`SELECT \`ID\` FROM \`Order\` WHERE \`UserID\` = ? AND \`ID\` = ?;`,
+			[ uid, orderID]
+		);
+		if(typeof(result[0]) === undefined) return { result: false, reason: "This is not your order" };
+		await connection.query(
+			`DELETE FROM \`OrderEntry\` WHERE \`OrderID\` = ?;`,
+			[ orderID ]
+		);
 		await connection.query(
 			`DELETE FROM \`Order\` WHERE \`UserID\` = ? AND \`ID\` = ?;`,
 			[ uid, orderID ]
@@ -325,7 +334,7 @@ export async function cancelReservation(uid, date) {
 	try {
 		const [ results ] = await connection.query(
 			`DELETE FROM \`Reservations\` WHERE \`UserID\` = ? AND \`DateTime\` = ?;`,
-			[ uid, DateTime.toISOString().slice(0, 19).replace('T', ' ') ]
+			[ uid, date.toISOString().slice(0, 19).replace('T', ' ') ]
 		);
 		return { result: true };
 	} catch(err) {
