@@ -8,13 +8,13 @@ import MenuItemDetails from "../components/menu/MenuItemDetails";
 
 export default function Menu() {
 	const [ showingDetails, setShowingDetails ] = useState(null);
-	const { fetchMenu, getFilteredMenu, getMenu } = useMenu();
+	const { getFilteredMenu, getMenu } = useMenu();
 	const [ displayedMenuItems, setDisplayedMenuItems ] = useState([]);
 	const { cart, setCart } = useCart();
 
 	useEffect(() => {
 		const func = async () => {
-			setDisplayedMenuItems(await fetchMenu());
+			setDisplayedMenuItems(await getMenu());
 		}
 		func();
 	}, []);

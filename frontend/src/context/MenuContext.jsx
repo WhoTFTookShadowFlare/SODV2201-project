@@ -64,16 +64,7 @@ export class MenuItem {
 const CONTEXT = createContext(null);
 
 export default function MenuContext({ children }) {
-	const [menu, _setMenu] = useState([]);
-
-	const setMenu = (items) => {
-		if (!Array.isArray(items) || !items.every(item => MenuItem.isMenuItem(item)))
-			throw new TypeError("items must be an Array[MenuItem]");
-
-		_setMenu(items);
-	}
-
-	const fetchMenu = async () => {
+	const getMenu = async () => {
 		return await fetch(
 			`${API_URL}/menu`,
 			{
@@ -85,13 +76,8 @@ export default function MenuContext({ children }) {
 			const values = data.map(value => {
 				return new MenuItem(value.ID, value.Name, Number.parseFloat(value.Price));
 			});
-			setMenu(values);
 			return values
 		});
-	}
-
-	const getMenu = () => {
-		return menu.filter((entry) => entry !== null)
 	}
 
 	const getFilteredMenu = async (query, minPrice, maxPrice) => {
@@ -119,7 +105,7 @@ export default function MenuContext({ children }) {
 		});
 	}
 
-	return <CONTEXT.Provider value={{ fetchMenu, getMenu, getFilteredMenu }}>
+	return <CONTEXT.Provider value={{ getMenu, getFilteredMenu }}>
 		{children}
 	</CONTEXT.Provider>
 }

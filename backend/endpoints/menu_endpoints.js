@@ -1,4 +1,4 @@
-import { getFilteredMenu, getItemIngredients, getItemName, getItemTags, getMenuItems } from '../db_funcs/DB_public.js';
+import { getFilteredMenu, getItemIngredients, getItemName, getItemTags, getMenuItems, getPriceFilteredMenu } from '../db_funcs/DB_public.js';
 import { addIngredients, addMenuItem, addTags, editItemIngredients, editItemTags, editMenuItem, rmIngredients, rmMenuItem, rmTags } from '../db_funcs/DB_admin.js';
 import express from 'express';
 import { getUserID, isAdmin, isUser } from '../middleware/Authentication.js';
@@ -14,7 +14,7 @@ MENU_ROUTER.get("/", async (req, res) => {
 		return res.json(await getFilteredMenu([ query ], Number(minPrice), Number(maxPrice)));
 	if(Array.isArray(query))
 		return res.json(await getFilteredMenu(query, Number(minPrice), Number(maxPrice)));
-	return res.json(await getMenuItems());
+	return res.json(await getPriceFilteredMenu(Number(minPrice) || 0, Number(maxPrice) || Number.MAX_VALUE));
 });
 
 MENU_ROUTER.get("/tags", async (req, res) => {
