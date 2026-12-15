@@ -11,8 +11,8 @@ export default function MenuSearch({ onQueryChange }) {
 		<input type="text" placeholder="search" onKeyDown={(evt) => {
 			if(evt.key !== "Enter") return;
 
-			setQuery(evt.target.value)
-			onQueryChange(evt.target.value, minPrice, maxPrice)
+			setQuery(evt.target.value);
+			onQueryChange(evt.target.value, minPrice, maxPrice);
 		}} />
 		<input type="number" placeholder="minPrice" onChange={(evt) => {
 			const numIn = Number.parseFloat(evt.target.value)

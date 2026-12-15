@@ -1,4 +1,4 @@
-import { getItemIngredients, getItemName, getItemTags, getMenuItems } from '../db_funcs/DB_public.js';
+import { getFilteredMenu, getItemIngredients, getItemName, getItemTags, getMenuItems } from '../db_funcs/DB_public.js';
 import { addIngredients, addMenuItem, addTags, editItemIngredients, editItemTags, editMenuItem, rmIngredients, rmMenuItem, rmTags } from '../db_funcs/DB_admin.js';
 import express from 'express';
 import { getUserID, isAdmin, isUser } from '../middleware/Authentication.js';
@@ -9,7 +9,12 @@ export default MENU_ROUTER; // Cant use "export default const"
 MENU_ROUTER.use(express.json());
 
 MENU_ROUTER.get("/", async (req, res) => {
-	res.json(await getMenuItems());
+	const { query, minPrice, maxPrice } = req.query;
+	if(typeof(query) === "string")
+		return res.json(await getFilteredMenu([ query ], Number(minPrice), Number(maxPrice)));
+	if(Array.isArray(query))
+		return res.json(await getFilteredMenu(query, Number(minPrice), Number(maxPrice)));
+	return res.json(await getMenuItems());
 });
 
 MENU_ROUTER.get("/tags", async (req, res) => {

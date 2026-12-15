@@ -4,7 +4,7 @@ import AdminMenuItem from "./AdminMenuItem";
 import { useMenu } from "../../../context/MenuContext";
 
 export default function AdminMneu() {
-	const { getMenu, getFilteredMenu, fetchMenu } = useMenu();
+	const { getFilteredMenu, fetchMenu } = useMenu();
 	const [ displayedMenuItems, setDisplayedMenuItems ] = useState([]);
 
 	useEffect(() => {
@@ -12,17 +12,16 @@ export default function AdminMneu() {
 			setDisplayedMenuItems(await fetchMenu());
 		};
 		func();
-	})
+	}, []);
 
 	return <>
 		<MenuSearch onQueryChange={(query, minPrice, maxPrice) => {
-			setDisplayedMenuItems(getFilteredMenu(query, minPrice, maxPrice))
+			// setDisplayedMenuItems(getFilteredMenu(query, minPrice, maxPrice))
 		}} />
 
 		<ul>
 			{displayedMenuItems.map((entry, idx) => {
-				return <></>
-				// return <AdminMenuItem key={idx} item={entry}></AdminMenuItem>
+				return <AdminMenuItem key={idx} item={entry}></AdminMenuItem>
 			})}
 		</ul>
 	</>

@@ -23,8 +23,8 @@ export default function Menu() {
 		MENU
 		<label>Show Ingredients</label>
 
-		<MenuSearch onQueryChange={(query, minPrice, maxPrice) => {
-			setDisplayedMenuItems(getFilteredMenu(query, minPrice, maxPrice))
+		<MenuSearch onQueryChange={async (query, minPrice, maxPrice) => {
+			setDisplayedMenuItems(await getFilteredMenu(query, minPrice, maxPrice))
 		}} />
 		<ul>
 			{

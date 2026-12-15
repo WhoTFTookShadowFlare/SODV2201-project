@@ -94,47 +94,29 @@ export default function MenuContext({ children }) {
 		return menu.filter((entry) => entry !== null)
 	}
 
-	const getFilteredMenu = (query, minPrice, maxPrice) => {
-		if (typeof (query) !== "string") throw new TypeError("query must be a string")
-		if (typeof (minPrice) !== "number") throw new TypeError("minPrice must be a number")
-		if (typeof (maxPrice) !== "number") throw new TypeError("maxPrice must be a number")
+	const getFilteredMenu = async (query, minPrice, maxPrice) => {
+		if (typeof (query) !== "string") throw new TypeError("query must be a string");
+		if (typeof (minPrice) !== "number") throw new TypeError("minPrice must be a number");
+		if (typeof (maxPrice) !== "number") throw new TypeError("maxPrice must be a number");
 
 		const queryEntries = query.toLowerCase().split(' ')
-		return getMenu().filter(item => {
-			if (!isNaN(minPrice) && item.price < minPrice) return false
-			if (!isNaN(maxPrice) && item.price > maxPrice) return false
-			return true
-		}).filter((item) => {
-			const remaining = queryEntries.slice()
-			for (let idx = 0; idx < queryEntries.length; idx++) {
-				const entry = queryEntries[idx]
-				const inverted = entry.startsWith('-')
-
-				if (inverted) {
-					if (item.tags.includes(entry.substring(1))) continue
-					if (item.ingredients.includes(entry.substring(1))) continue
-					const entryIdx = remaining.indexOf(entry)
-					if (entryIdx > -1) remaining.splice(entryIdx, 1)
-					continue
-				}
-
-				if (item.tags.includes(entry)) {
-					const entryIdx = remaining.indexOf(entry)
-					if (entryIdx > -1) remaining.splice(entryIdx, 1)
-				}
-
-				if (item.ingredients.includes(entry)) {
-					const entryIdx = remaining.indexOf(entry)
-					if (entryIdx > -1) remaining.splice(entryIdx, 1)
-				}
-
-				if (item.name.toLowerCase().includes(entry)) {
-					const entryIdx = remaining.indexOf(entry)
-					if (entryIdx > -1) remaining.splice(entryIdx, 1)
-				}
+		let queryString = `minPrice=${minPrice}&maxPrice=${maxPrice}`;
+		for(let idx in queryEntries) {
+			queryString += `&query=${queryEntries[idx]}`
+		}
+		console.log(`${API_URL}/menu?${queryString}`);
+		return await fetch(
+			`${API_URL}/menu?${queryString}`,
+			{
+				method: "GET"
 			}
-			return remaining.length === 0
-		}).sort()
+		).then(res => {
+			return res.json();
+		}).then(raw => {
+			return raw.map(value => {
+				return new MenuItem(value.ID, value.Name, Number.parseFloat(value.Price))
+			})
+		});
 	}
 
 	return <CONTEXT.Provider value={{ fetchMenu, getMenu, getFilteredMenu }}>

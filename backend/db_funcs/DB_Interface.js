@@ -18,6 +18,7 @@ const POOL = createPool({
 	password: DB_PASSWD,
 
 	allowPublicKeyRetrieval: true,
+	namedPlaceholders: true,
 
 	database: "ResterauntMGMT"
 });
