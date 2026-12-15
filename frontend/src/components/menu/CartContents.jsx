@@ -1,16 +1,14 @@
-import { useContext } from "react"
-import { CartContext } from "../../context/CartContext"
+import { useCart } from "../../context/CartContext"
 import MenuItemDisplay from "./MenuItemDisplay"
 
-export default function CartContents({ showingIngredients }) {
-	if(typeof(showingIngredients) !== "boolean") throw new TypeError("showingIngredients must be a bool")
-	const { cart, setCart } = useContext(CartContext)
+export default function CartContents({ }) {
+	const { cart, setCart } = useCart();
 
 	return <ul>
 		{cart.length > 0 && <>
 			{cart.map((item, idx) => {
 				if(item === null) return <></>
-				return <MenuItemDisplay key={idx} item={item} showIngredients={showingIngredients}>
+				return <MenuItemDisplay key={idx} item={item}>
 					<button onClick={() => {
 						setCart([ ...cart.slice(0, idx), ...cart.slice(idx + 1) ])
 					}}>X</button>

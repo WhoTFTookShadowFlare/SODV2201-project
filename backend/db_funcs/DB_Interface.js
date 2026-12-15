@@ -17,6 +17,8 @@ const POOL = createPool({
 	user: DB_USER,
 	password: DB_PASSWD,
 
+	allowPublicKeyRetrieval: true,
+
 	database: "ResterauntMGMT"
 });
 export default POOL;

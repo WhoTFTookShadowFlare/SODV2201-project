@@ -1,4 +1,3 @@
-import { getMenu, addMenuItem, removeMenuItem } from "../../DB"
 import AdminMenu from "../components/admin/menu/AdminMenu"
 import AdminReservation from "../components/admin/reservations/AdminReservation"
 

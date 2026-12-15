@@ -12,7 +12,8 @@
 			"driver": "MySQL",
 			"username": "root",
 			"name": "MySQL (root)",
-			"database": "sys"
+			"database": "sys",
+			"askForPassword": true
 		}
 	]
 }

@@ -4,13 +4,13 @@ import Menu from './pages/Menu'
 import Admin from './pages/Admin'
 import Navbar from './components/Navbar'
 import Reservation from './pages/Reservation'
-import { Cart } from './context/CartContext'
+import AllContext from './context/AllContext'
 
 export default function App() {
 
 
 	return <>
-		<Cart>
+		<AllContext>
 			<BrowserRouter>
 				<Navbar />
 				<Routes>
@@ -20,6 +20,6 @@ export default function App() {
 					<Route path='/admin' Component={Admin} />
 				</Routes>
 			</BrowserRouter>
-		</Cart>
+		</AllContext>
 	</>
 }
