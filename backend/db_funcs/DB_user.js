@@ -338,7 +338,7 @@ export async function getReservations(uid) {
 	const connection = await POOL.getConnection();
 	try {
 		const [ results ] = await connection.query(
-			`SELECT \`NumGuests\`, \`DateTime\`, \`Event\` FROM \`Reservations\` WHERE \`UserID\` = ?;`,
+			`SELECT * FROM \`Reservations\` WHERE \`UserID\` = ?;`,
 			[ uid ]
 		);
 		return { result: true, reservations: results };

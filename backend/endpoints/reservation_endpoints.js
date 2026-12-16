@@ -14,7 +14,7 @@ RESERVATION_ROUTER.post("/", isUser, async (req, res) => {
 	if(typeof(DateTime) !== "string") throw new TypeError("DateTime must be a valid Date string");
 	if(typeof(Event) !== "string" && typeof(Event) !== "undefined") throw new TypeError("Event must be a string or undefined");
 
-	res.send(await makeReservation(getUserID(req.session.user), { NumGuests, DateTime: new Date(DateTime), Event }));
+	res.send(await makeReservation(getUserID(req.body.token), { NumGuests, DateTime: new Date(DateTime), Event }));
 });
 
 RESERVATION_ROUTER.query("/", isUser, async (req, res) => {
@@ -25,7 +25,7 @@ RESERVATION_ROUTER.delete("/", isUser, async (req, res) => {
 	const { DateTime } = req.body;
 	if(typeof(DateTime) !== "string") throw new TypeError("DateTime must be a valid Date string");
 	
-	res.send(await cancelReservation(getUserID(req.session.user), new Date(DateTime)));
+	res.send(await cancelReservation(getUserID(req.body.token), new Date(DateTime)));
 });
 
 RESERVATION_ROUTER.patch("/", isUser, async (req, res) => {
@@ -37,7 +37,7 @@ RESERVATION_ROUTER.patch("/", isUser, async (req, res) => {
 	if(typeof(NewEvent) !== "string" && typeof(NewEvent) !== "undefined" && NewEvent !== null)
 		throw new TypeError("Event must be a string, null or undefined");
 	
-	res.send(await editReservation(getUserID(req.session.user), new Date(DateTime), {
+	res.send(await editReservation(getUserID(req.body.token), new Date(DateTime), {
 		NewDateTime: typeof(NewDateTime) === "undefined" ? undefined : new Date(NewDateTime),
 		NewNumGuests, NewEvent
 	}));
@@ -49,5 +49,5 @@ RESERVATION_ROUTER.delete("/force", isAdmin, async (req, res) => {
 	if(typeof(userID) !== "number" || !Number.isInteger("userID must be an integer"));
 	if(typeof(DateTime) !== "string") throw new TypeError("DateTime must be a valid Date string");
 	
-	res.send(await forceCancelReservation(getUserID(req.session.user), userID, new Date(DateTime)));
+	res.send(await forceCancelReservation(getUserID(req.body.token), userID, new Date(DateTime)));
 });
