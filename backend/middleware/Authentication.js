@@ -19,7 +19,7 @@ export function getUserID(token) {
 }
 
 export function isUser(req, res, next) {
-	const uid = getUserID(req.session.user);
+	const uid = getUserID(req.body.token);
 	if(typeof(uid) !== "number" && !Number.isInteger(uid)) {
 		return res.status(401).send("Must be logged in");
 	}
@@ -27,7 +27,7 @@ export function isUser(req, res, next) {
 }
 
 export async function isAdmin(req, res, next) {
-	const uid = getUserID(req.session.user);
+	const uid = getUserID(req.body.token);
 	if(typeof(uid) !== "number" || !Number.isInteger(uid)) {
 		return res.status(401).send("Must be logged in");
 	}

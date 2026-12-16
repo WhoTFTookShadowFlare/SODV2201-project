@@ -23,7 +23,7 @@ USER_ROUTER.post("/register", async (req, res) => {
 	}
 
 	req.session.user = registerResult.token;
-	res.status(200).json({ result: true });
+	res.status(200).json({ result: true, token: registerResult.token });
 });
 
 USER_ROUTER.post("/login", async (req, res) => {
@@ -37,7 +37,7 @@ USER_ROUTER.post("/login", async (req, res) => {
 	}
 
 	req.session.user = loginResult.token;
-	res.status(200).json({ result: true });
+	res.status(200).json({ result: true, token: loginResult.token });
 });
 
 USER_ROUTER.delete("/delete", async (req, res) => {
@@ -47,8 +47,8 @@ USER_ROUTER.delete("/delete", async (req, res) => {
 	res.json(await deleteUser({ token }));
 });
 
-USER_ROUTER.get("/details", isUser, async (req, res) => {
-	res.send(await getUserDetails(getUserID(req.session.user)));
+USER_ROUTER.query("/details", isUser, async (req, res) => {
+	res.send(await getUserDetails(getUserID(req.body.token)));
 });
 
 USER_ROUTER.patch("/details", isUser, async (req, res) => {
@@ -58,9 +58,9 @@ USER_ROUTER.patch("/details", isUser, async (req, res) => {
 	if(typeof(EMail) !== "string" && typeof(EMail) !== "undefined") throw new TypeError("EMail must be a string or undefined");
 	if(typeof(Password) !== "string" && typeof(Password) !== "undefined") throw new TypeError("Password must be a string or undefined");
 
-	res.send(await updateUserDetails(getUserID(req.session.user), { NameFirst, NameLast, EMail, Password }));
+	res.send(await updateUserDetails(getUserID(req.body.token), { NameFirst, NameLast, EMail, Password }));
 });
 
-USER_ROUTER.get("/permissions", isUser, async (req, res) => {
-	res.send({ result: true, permission: await isUserAdmin(getUserID(req.session.user)) });
+USER_ROUTER.query("/permissions", isUser, async (req, res) => {
+	res.send({ result: true, permission: await isUserAdmin(getUserID(req.body.token)) });
 });

@@ -25,6 +25,7 @@ setupAdminTypeIdx();
 
 export async function isUserAdmin(uid) {
 	setupAdminTypeIdx();
+	if(uid === NaN) return false;
 
 	const connection = await POOL.getConnection();
 	try {

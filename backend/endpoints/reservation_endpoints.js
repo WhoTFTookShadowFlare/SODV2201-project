@@ -17,8 +17,8 @@ RESERVATION_ROUTER.post("/", isUser, async (req, res) => {
 	res.send(await makeReservation(getUserID(req.session.user), { NumGuests, DateTime: new Date(DateTime), Event }));
 });
 
-RESERVATION_ROUTER.get("/", isUser, async (req, res) => {
-	res.send(await getReservations(getUserID(req.session.user)));
+RESERVATION_ROUTER.query("/", isUser, async (req, res) => {
+	res.send(await getReservations(getUserID(req.body.token)));
 });
 
 RESERVATION_ROUTER.delete("/", isUser, async (req, res) => {

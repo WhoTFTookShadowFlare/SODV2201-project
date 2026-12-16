@@ -7,11 +7,11 @@ export default ORDER_ROUTER; // Cant use "export default const"
 
 ORDER_ROUTER.use(express.json());
 
-ORDER_ROUTER.get("/", isUser, async (req, res) => {
+ORDER_ROUTER.query("/", isUser, async (req, res) => {
 	const orderID = parseInt(req.query.orderID);
 	if(typeof(orderID) !== "number" || !Number.isInteger(orderID)) throw new TypeError("orderID must be an integer");
 
-	res.send(await getUserOrderItems(getUserID(req.session.user), orderID));
+	res.send(await getUserOrderItems(getUserID(req.body.token), orderID));
 });
 
 ORDER_ROUTER.post("/", isUser, async (req, res) => {
