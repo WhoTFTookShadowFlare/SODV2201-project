@@ -304,8 +304,8 @@ export async function rmMenuItem(uid, itemID) {
 	}
 }
 
-export async function editMenuItem(uid, name, changes) {
-	if(typeof(name) !== "string") throw new TypeError("name must be a string");
+export async function editMenuItem(uid, itemID, changes) {
+	if(typeof(itemID) !== "number" || !Number.isInteger(itemID)) throw new TypeError("itemID must be a integer");
 
 	if(!isUserAdmin(uid)) return { result: false, reason: "Permission denied" };
 
@@ -315,15 +315,15 @@ export async function editMenuItem(uid, name, changes) {
 	try {
 		if(typeof(newPrice) === "number") {
 			await connection.query(
-				`UPDATE \`Menu\` SET \`Price\` = ? WHERE \`ID\` = (SELECT \`ID\` FROM \`Menu\` WHERE \`Name\` = ?);`,
-				[ Math.round(newPrice * 100) / 100, name ]
+				`UPDATE \`Menu\` SET \`Price\` = ? WHERE \`ID\` = (SELECT \`ID\` FROM \`Menu\` WHERE \`ID\` = ?);`,
+				[ Math.round(newPrice * 100) / 100, itemID ]
 			);
 		}
 
 		if(typeof(newName) === "string") {
 			await connection.query(
-				`UPDATE \`Menu\` SET \`Name\` = ? WHERE \`ID\` = (SELECT \`ID\` FROM \`Menu\` WHERE \`Name\` = ?);`,
-				[ newName, name ]
+				`UPDATE \`Menu\` SET \`Name\` = ? WHERE \`ID\` = (SELECT \`ID\` FROM \`Menu\` WHERE \`ID\` = ?);`,
+				[ newName, itemID ]
 			);
 		}
 		return { result: true };

@@ -5,7 +5,6 @@ import { useAdminMenu } from "../../../context/AdminMenuContext";
 import { useReducer } from "react";
 import { createRef } from "react";
 
-
 export default function AdminMenuItemEditor({ item, editorCloseRequested }) {
 	if (!MenuItem.isMenuItem(item)) throw new TypeError("item must be a MenuItem");
 	if (typeof (editorCloseRequested) !== "function") throw new TypeError("editorCloseRequested must be a function");
@@ -13,10 +12,13 @@ export default function AdminMenuItemEditor({ item, editorCloseRequested }) {
 	const [ingredients, setIngredients] = useState([]);
 	const [tags, setTags] = useState([]);
 
-	const { editItemIngredients, editItemTags } = useAdminMenu();
+	const { editItemIngredients, editItemTags, changeItemName, changeItemPrice } = useAdminMenu();
 
 	const refInIngredientName = createRef();
 	const refInTagName = createRef();
+
+	const refInName = createRef();
+	const refInPrice = createRef();
 
 	useEffect(() => {
 		const func = async () => {
@@ -33,7 +35,21 @@ export default function AdminMenuItemEditor({ item, editorCloseRequested }) {
 	}, [item]);
 
 	return <div>
-		<button onClick={editorCloseRequested}>X</button>{item.name}
+		<button onClick={editorCloseRequested}>X</button>
+		<input ref={refInName} defaultValue={item.name} onKeyDown={(evt) => {
+			if(evt.key !== "Enter") return;
+			changeItemName(item, refInName.current.value, () => {});
+			changeItemPrice(item, Number(refInPrice.current.value), () => {});
+		}}/>
+		$<input ref={refInPrice} defaultValue={item.price} onKeyDown={(evt) => {
+			if(evt.key !== "Enter") return;
+			changeItemName(item, refInName.current.value, () => {});
+			changeItemPrice(item, Number(refInPrice.current.value), () => {});
+		}} />
+		<button onClick={() => {
+			changeItemName(item, refInName.current.value, () => {});
+			changeItemPrice(item, Number(refInPrice.current.value), () => {});
+		}}>Save name & price</button>
 		<details>
 			<summary>Ingredients</summary>
 			<ul>

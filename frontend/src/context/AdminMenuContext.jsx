@@ -78,7 +78,6 @@ export default function AdminMenuContext({ children }) {
 		if(typeof(name) !== "string") throw new TypeError("name must be a string");
 		if(typeof(price) !== "number") throw new TypeError("price must be a number");
 		if(typeof(completeCB) !== "function") throw new TypeError("completeCB must be a function");
-		console.log("test");
 
 		fetch(
 			`${API_URL}/menu`,
@@ -98,7 +97,53 @@ export default function AdminMenuContext({ children }) {
 		}).then(completeCB);
 	}
 
-	return <CONTEXT.Provider value={{ editItemIngredients, editItemTags, deleteItem, addItem }}>
+	const changeItemName = async(item, name, completeCB) => {
+		if(!MenuItem.isMenuItem(item)) throw new TypeError("item must be a MenuItem");
+		if(typeof(name) !== "string") throw new TypeError("name must be a string");
+		if(typeof(completeCB) !== "function") throw new TypeError("completeCB must be a function");
+
+		fetch(
+			`${API_URL}/menu`,
+			{
+				method: "PATCH",
+				headers: {
+					"Content-Type": "application/json"
+				},
+				body: JSON.stringify({
+					token: accountToken,
+					itemID: item.id,
+					newName: name
+				})
+			}
+		).then(res => {
+			return
+		}).then(completeCB);
+	};
+
+	const changeItemPrice = async(item, price, completeCB) => {
+		if(!MenuItem.isMenuItem(item)) throw new TypeError("item must be a MenuItem");
+		if(typeof(price) !== "number") throw new TypeError("price must be a number");
+		if(typeof(completeCB) !== "function") throw new TypeError("completeCB must be a function");
+		
+		fetch(
+			`${API_URL}/menu`,
+			{
+				method: "PATCH",
+				headers: {
+					"Content-Type": "application/json"
+				},
+				body: JSON.stringify({
+					token: accountToken,
+					itemID: item.id,
+					newPrice: price
+				})
+			}
+		).then(res => {
+			return
+		}).then(completeCB);
+	}
+
+	return <CONTEXT.Provider value={{ editItemIngredients, editItemTags, deleteItem, addItem, changeItemName, changeItemPrice }}>
 		{children}
 	</CONTEXT.Provider>
 }

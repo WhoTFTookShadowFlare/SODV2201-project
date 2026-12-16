@@ -108,10 +108,10 @@ MENU_ROUTER.delete("/", isAdmin, async (req, res) => {
 });
 
 MENU_ROUTER.patch("/", isAdmin, async (req, res) => {
-	const { name, newName, newPrice } = req.body;
-	if(typeof(name) !== "string") throw new TypeError("name must be a string");
+	const { itemID, newName, newPrice } = req.body;
+	if(typeof(itemID) !== "number" || !Number.isInteger(itemID)) throw new TypeError("itemID must be a integer");
 	if(typeof(newName) !== "string" && typeof(newName) !== "undefined") throw new TypeError("newName must be a string or undefined");
 	if(typeof(newPrice) !== "number" && typeof(newPrice) !== "undefined") throw new TypeError("newPrice must be a string or undefined");
 	
-	res.send(await editMenuItem(getUserID(req.body.token), name, { newName, newPrice }));
+	res.send(await editMenuItem(getUserID(req.body.token), itemID, { newName, newPrice }));
 });
