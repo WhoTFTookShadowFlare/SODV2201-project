@@ -90,7 +90,6 @@ export default function MenuContext({ children }) {
 		for(let idx in queryEntries) {
 			queryString += `&query=${queryEntries[idx]}`
 		}
-		console.log(`${API_URL}/menu?${queryString}`);
 		return await fetch(
 			`${API_URL}/menu?${queryString}`,
 			{

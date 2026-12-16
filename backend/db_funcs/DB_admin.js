@@ -276,24 +276,24 @@ export async function addMenuItem(uid, name, price) {
 	}
 }
 
-export async function rmMenuItem(uid, name) {
-	if(typeof(name) !== "string") throw new TypeError("name must be a string");
+export async function rmMenuItem(uid, itemID) {
+	if(typeof(itemID) !== "number" || !Number.isInteger(itemID)) throw new TypeError("itemID must be an integer");
 
 	if(!isUserAdmin(uid)) return { result: false, reason: "Permission denied" };
 
 	const connection = await POOL.getConnection();
 	try {
 		await connection.query(
-			`DELETE FROM \`MenuItemIngredients\` WHERE \`ItemID\` = (SELECT \`ID\` FROM \`Menu\` WHERE \`Name\` = ?);`,
-			[ name ]
+			`DELETE FROM \`MenuItemIngredients\` WHERE \`ItemID\` = :id;`,
+			{ id: itemID }
 		);
 		await connection.query(
-			`DELETE FROM \`MenuItemTags\` WHERE \`ItemID\` = (SELECT \`ID\` FROM \`Menu\` WHERE \`Name\` = ?);`,
-			[ name ]
+			`DELETE FROM \`MenuItemTags\` WHERE \`ItemID\` = :id;`,
+			{ id: itemID }
 		);
 		const [ results ] = await connection.query(
-			`DELETE FROM \`Menu\` WHERE \`ID\` = (SELECT \`ID\` FROM \`Menu\` WHERE \`Name\` = ?);`,
-			[ name ]
+			`DELETE FROM \`Menu\` WHERE \`ID\` = :id;`,
+			{ id: itemID }
 		);
 		return { result: true };
 	} catch(err) {

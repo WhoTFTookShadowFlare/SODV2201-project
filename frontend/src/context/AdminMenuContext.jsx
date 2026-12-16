@@ -11,6 +11,7 @@ export default function AdminMenuContext({ children }) {
 
 	const editItemIngredients = async (item, changes, completeCB) => {
 		if(!MenuItem.isMenuItem(item)) throw new TypeError("item must be a MenuItem");
+		if(typeof(completeCB) !== "function") throw new TypeError("completeCB must be a function");
 		
 		fetch(
 			`${API_URL}/menu/ingredients`,
@@ -32,7 +33,8 @@ export default function AdminMenuContext({ children }) {
 
 	const editItemTags = async (item, changes, completeCB) => {
 		if(!MenuItem.isMenuItem(item)) throw new TypeError("item must be a MenuItem");
-		
+		if(typeof(completeCB) !== "function") throw new TypeError("completeCB must be a function");
+
 		fetch(
 			`${API_URL}/menu/tags`,
 			{
@@ -51,7 +53,52 @@ export default function AdminMenuContext({ children }) {
 		}).then(completeCB);
 	}
 
-	return <CONTEXT.Provider value={{ editItemIngredients, editItemTags }}>
+	const deleteItem = async(item, completeCB) => {
+		if(!MenuItem.isMenuItem(item)) throw new TypeError("item must be a MenuItem");
+		if(typeof(completeCB) !== "function") throw new TypeError("completeCB must be a function");
+
+		fetch(
+			`${API_URL}/menu`,
+			{
+				method: "DELETE",
+				headers: {
+					"Content-Type": "application/json"
+				},
+				body: JSON.stringify({
+					token: accountToken,
+					itemID: item.id
+				})
+			}
+		).then(res => {
+			return
+		}).then(completeCB);
+	}
+
+	const addItem = async (name, price, completeCB) => {
+		if(typeof(name) !== "string") throw new TypeError("name must be a string");
+		if(typeof(price) !== "number") throw new TypeError("price must be a number");
+		if(typeof(completeCB) !== "function") throw new TypeError("completeCB must be a function");
+		console.log("test");
+
+		fetch(
+			`${API_URL}/menu`,
+			{
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json"
+				},
+				body: JSON.stringify({
+					token: accountToken,
+					name,
+					price
+				})
+			}
+		).then(res => {
+			return
+		}).then(completeCB);
+	}
+
+	return <CONTEXT.Provider value={{ editItemIngredients, editItemTags, deleteItem, addItem }}>
 		{children}
 	</CONTEXT.Provider>
 }

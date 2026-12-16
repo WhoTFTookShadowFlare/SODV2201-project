@@ -101,10 +101,10 @@ MENU_ROUTER.post("/", isAdmin, async (req, res) => {
 });
 
 MENU_ROUTER.delete("/", isAdmin, async (req, res) => {
-	const { name } = req.body;
-	if(typeof(name) !== "string") throw new TypeError("name must be a string");
+	const { itemID } = req.body;
+	if(typeof(itemID) !== "number" || !Number.isInteger(itemID)) throw new TypeError("itemID must be a string");
 	
-	res.send(await rmMenuItem(getUserID(req.body.token), name));
+	res.send(await rmMenuItem(getUserID(req.body.token), itemID));
 });
 
 MENU_ROUTER.patch("/", isAdmin, async (req, res) => {
