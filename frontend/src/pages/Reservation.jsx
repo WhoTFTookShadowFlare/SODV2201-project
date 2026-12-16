@@ -1,13 +1,16 @@
 import { useState } from "react"
-import { DBReservation, postReservation } from "../../DB"
+import { useReservation } from "../context/ReservationContext";
 
 export default function Reservation() {
 	const [ name, setName ] = useState("")
 	const [ numMembers, setNumMembers ] = useState(1)
 	const [ reservationDate, setDate ] = useState(new Date())
+	const [ event, setEvent ] = useState("");
+
+	const {} = useReservation();
 
 	const CompileAndPostReservation = () => {
-		postReservation(new DBReservation(name, numMembers, reservationDate))
+
 	}
 
 	return <>
@@ -19,6 +22,7 @@ export default function Reservation() {
 			setNumMembers(newNumMembers)
 		}} />
 		<input type="datetime-local" onChange={(evt) => setDate(new Date(evt.target.value))} />
+		<input type="text" onChange={(evt) => setEvent(evt.target.value)} />
 		<button onClick={CompileAndPostReservation}>Make Reservation</button>
 	</>
 }

@@ -23,7 +23,7 @@ export default function Navbar() {
 	return <nav>
 		<Link to={"/"}>HOME</Link>
 		<Link to={"/menu"}>MENU</Link>
-		<Link to={"/reserve"}>RESERVATIONS</Link>
+		{accountToken !== null && <Link to={"/reserve"}>RESERVATIONS</Link>}
 		{hasAdminPerm && <Link to={"/admin"}>ADMIN</Link>}
 		{accountToken === null && <>
 			<Link to={"/login"}>Login</Link>
