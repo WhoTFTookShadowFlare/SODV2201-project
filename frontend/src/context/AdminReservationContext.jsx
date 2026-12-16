@@ -1,9 +1,12 @@
 import { createContext, useContext } from "react";
+import { useAccount } from "./AccountContext";
 
 const CONTEXT = createContext(null);
 
 export default function AdminReservationContext({children}) {
-	const forceDeleteReservation = async () => {
+	const { accountToken } = useAccount();
+	
+	const forceDeleteReservation = async (reservation) => {
 		
 	};
 

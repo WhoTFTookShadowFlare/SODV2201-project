@@ -9,7 +9,10 @@ export default function Reservation() {
 	const [ reservationDate, setDate ] = useState(new Date())
 	const [ event, setEvent ] = useState("");
 
-	const { postReservation, getReservations, onReservationsUpdated, updateReservations, cancelReservation } = useReservation();
+	const {
+		postReservation, getReservations, onReservationsUpdated, updateReservations, cancelReservation,
+		editReservationGuestCount, editReservationDate, editReservationEvent,
+	 } = useReservation();
 
 	const CompileAndPostReservation = async () => {
 		postReservation(numMembers, reservationDate, event, () => {
@@ -42,6 +45,15 @@ export default function Reservation() {
 					cancelReservation(entry, () => {
 						updateReservations();
 					});
+				}} onSave={(evt, numGuests, date) => {
+					editReservationEvent(entry, evt, () => {
+						editReservationGuestCount(entry, numGuests, () => {
+							editReservationDate(entry, date, () => {
+								updateReservations();
+							});
+						});
+					});
+					
 				}}/>
 			})
 		}
