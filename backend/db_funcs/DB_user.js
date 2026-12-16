@@ -108,7 +108,7 @@ export async function deleteUser(UsrToken) {
 export async function createUserOrder(uid) {
 	const connection = await POOL.getConnection();
 	try {
-		const [ results ] = await connection.query(`INSERT INTO \`Order\` (UserID) VALUES (?);`, [ uid ]);
+		const [ results ] = await connection.query(`INSERT INTO \`Order\` (UserID, Posted) VALUES (?, false);`, [ uid ]);
 		return { result: true, orderID: results.insertId };
 	} catch(err) {
 		console.log(err);
@@ -231,7 +231,7 @@ export async function getUserOrderItems(uid, orderID) {
 		if(resultOwnerCheck.length === 0) return { result: false, reason: "User does not own that order" };
 
 		const [ items ] = await connection.query(
-			`SELECT \`OrderEntry\`.\`Count\`, \`Menu\`.\`ID\` FROM \`OrderEntry\`
+			`SELECT \`OrderEntry\`.\`Count\`, \`Menu\`.\`ID\`, \`Menu\`.\`Name\`, \`Menu\`.\`Price\` FROM \`OrderEntry\`
 				LEFT JOIN \`Menu\` ON \`OrderEntry\`.\`ItemID\` = \`Menu\`.\`ID\`
 				WHERE OrderID = ?;`,
 			[ orderID ]
@@ -280,6 +280,31 @@ export async function removeItemFromUserOrder(uid, orderID, itemID) {
 	}
 
 	throw new Error("Somethint went severely wrong...");
+}
+
+export async function postOrder(uid, orderID) {
+	if(typeof(uid) !== "number" || !Number.isInteger(uid)) throw new TypeError("uid must be a integer");
+	if(typeof(orderID) !== "number" || !Number.isInteger(orderID)) throw new TypeError("orderID must be a integer");
+
+	const connection = await POOL.getConnection();
+	try {
+		const [ resultOwnerCheck ] = await connection.query(
+			`SELECT \`ID\` FROM \`Order\` WHERE \`UserID\` = ? AND \`ID\` = ?;`,
+			[ uid, orderID ]
+		);
+		if(resultOwnerCheck.length === 0) return { result: false, reason: "User does not own that order" };
+
+		const [ postResult ] = await connection.query(
+			`UPDATE \`Order\` SET \`Posted\` = True WHERE \`UserID\` = ? AND \`OrderID\` = ?;`,
+			[ uid, orderID ]
+		);
+
+		return { result: true };
+	} catch(err) {
+		return { result: false, reason: "Invalid UsrToken" }
+	} finally {
+		connection.release();
+	}
 }
 
 export async function makeReservation(uid, Details) {

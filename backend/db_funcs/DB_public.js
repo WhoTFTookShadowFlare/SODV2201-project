@@ -37,11 +37,11 @@ export async function getItemTags(itemID) {
 	return { result: false, reason: "No item with ID" }
 }
 
-export async function getItemName(itemID) {
+export async function getItemBasicInfo(itemID) {
 	if (typeof (itemID) !== "number") throw new TypeError("itemID must be a number");
 	const connection = await POOL.getConnection();
 	const results = await connection.query(
-		`SELECT \`Name\` FROM \`Menu\` WHERE ID = ?;`,
+		`SELECT * FROM \`Menu\` WHERE ID = ?;`,
 		[itemID]
 	);
 	connection.release();

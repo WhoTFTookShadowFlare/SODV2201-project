@@ -10,7 +10,8 @@ export default function Menu() {
 	const [ showingDetails, setShowingDetails ] = useState(null);
 	const { getFilteredMenu, getMenu } = useMenu();
 	const [ displayedMenuItems, setDisplayedMenuItems ] = useState([]);
-	const { cart, setCart } = useCart();
+	const [ orderID, setOrderID ] = useState(null);
+	const { createOrder, cancelOrder, addItemToCart, updateCart, removeItemFromCart, changeItemCount, postOrder } = useCart();
 
 	useEffect(() => {
 		const func = async () => {
@@ -31,9 +32,11 @@ export default function Menu() {
 				displayedMenuItems.map((item, idx) => {
 					if(item === null) return <></>
 					return <MenuItemDisplay key={idx} item={item} >
-						<button onClick={() => {
-							setCart([...cart, item]);
-						}}>Add to Cart</button>
+						{orderID !== null && <button onClick={() => {
+							addItemToCart(orderID, item.id, () => {
+								updateCart();
+							});
+						}}>Add to Cart</button>}
 						<button onClick={() => {
 							setShowingDetails(item);
 						}}>Show details</button>
@@ -46,6 +49,30 @@ export default function Menu() {
 				setShowingDetails(null);
 			}} />
 		}
-		<CartContents />
+		{orderID === null && <>
+			<button onClick={async () => {
+				setOrderID(await createOrder());
+			}}>Create new order</button>
+		</>}
+		{orderID !== null && <>
+			<button onClick={async () => {
+				if(confirm("Are you sure you want to empty your cart?")) {
+					cancelOrder(orderID, () => {
+						setOrderID(null);
+					});
+				}
+			}}>Cancel</button>
+			<CartContents orderID={orderID} onItemRemoved={(item) => {
+				removeItemFromCart(orderID, item.id, () => {
+					updateCart();
+				});
+			}} onItemCountChanged={(item, count) => {
+				changeItemCount(orderID, item.id, count);
+			}} onPostOrder={(forPickup) => {
+				postOrder(orderID, forPickup, () => {
+					setOrderID(null);
+				})
+			}}/>
+		</>}
 	</>
 }

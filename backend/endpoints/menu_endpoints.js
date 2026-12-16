@@ -1,4 +1,4 @@
-import { getFilteredMenu, getItemIngredients, getItemName, getItemTags, getMenuItems, getPriceFilteredMenu } from '../db_funcs/DB_public.js';
+import { getFilteredMenu, getItemIngredients, getItemBasicInfo, getItemTags, getMenuItems, getPriceFilteredMenu } from '../db_funcs/DB_public.js';
 import { addIngredients, addMenuItem, addTags, editItemIngredients, editItemTags, editMenuItem, rmIngredients, rmMenuItem, rmTags } from '../db_funcs/DB_admin.js';
 import express from 'express';
 import { getUserID, isAdmin, isUser } from '../middleware/Authentication.js';
@@ -37,14 +37,14 @@ MENU_ROUTER.get("/ingredients", async (req, res) => {
 	res.json(await getItemIngredients(ItemID));
 });
 
-MENU_ROUTER.get("/name", async (req, res) => {
+MENU_ROUTER.get("/info", async (req, res) => {
 	const ItemID = parseInt(req.query.ItemID);
 	if(typeof(ItemID) !== "number" || !Number.isInteger(ItemID)) {
 		res.status(400).send("ItemID must be an integer");
 		return;
 	}
 
-	res.json(await getItemName(ItemID));
+	res.json(await getItemBasicInfo(ItemID));
 });
 
 
