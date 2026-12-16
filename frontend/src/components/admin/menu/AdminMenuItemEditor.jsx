@@ -6,32 +6,31 @@ import { useReducer } from "react";
 import { createRef } from "react";
 
 
-export default function AdminMenuItemEditor({item, editorCloseRequested}) {
-	if(!MenuItem.isMenuItem(item)) throw new TypeError("item must be a MenuItem");
-	if(typeof(editorCloseRequested) !== "function") throw new TypeError("editorCloseRequested must be a function");
+export default function AdminMenuItemEditor({ item, editorCloseRequested }) {
+	if (!MenuItem.isMenuItem(item)) throw new TypeError("item must be a MenuItem");
+	if (typeof (editorCloseRequested) !== "function") throw new TypeError("editorCloseRequested must be a function");
 
-	const [ onUpdate, update ] = useReducer(x => x++, 0);
+	const [ingredients, setIngredients] = useState([]);
+	const [tags, setTags] = useState([]);
 
-	const [ ingredients, setIngredients ] = useState([]);
-	const [ tags, setTags ] = useState([]);
-
-	const { editItemIngredients } = useAdminMenu();
+	const { editItemIngredients, editItemTags } = useAdminMenu();
 
 	const refInIngredientName = createRef();
+	const refInTagName = createRef();
 
 	useEffect(() => {
 		const func = async () => {
 			setIngredients(await item.ingredients);
 		};
 		func();
-	}, [ item, onUpdate ]);
+	}, [item]);
 
 	useEffect(() => {
 		const func = async () => {
 			setTags(await item.tags);
 		};
 		func();
-	}, [ item, onUpdate ]);
+	}, [item]);
 
 	return <div>
 		<button onClick={editorCloseRequested}>X</button>{item.name}
@@ -40,27 +39,54 @@ export default function AdminMenuItemEditor({item, editorCloseRequested}) {
 			<ul>
 				{
 					ingredients.map((entry, idx) => <li key={idx}>
-						<button onClick={() => editItemIngredients(item, [ `-${entry}` ], () => update())}>X</button>
+						<button onClick={() => editItemIngredients(item, [`-${entry}`], async () => {
+							setIngredients(await item.ingredients);
+						})}>X</button>
 						{entry}
 					</li>)
 				}
 			</ul>
 			<button onClick={() => {
-				editItemIngredients(item, [ refInIngredientName.current.value ], () => {
-					update();
+				editItemIngredients(item, [refInIngredientName.current.value], async () => {
 					refInIngredientName.current.value = "";
+					setIngredients(await item.ingredients);
 				});
-				}}
+			}}
 			>+</button>
-			<input ref={refInIngredientName} />
+			<input ref={refInIngredientName} onKeyDown={(evt) => {
+					if (evt.key !== "Enter") return;
+					editItemIngredients(item, [refInIngredientName.current.value], async () => {
+						refInIngredientName.current.value = "";
+						setIngredients(await item.ingredients);
+					});
+				}}/>
 		</details>
 		<details>
 			<summary>Tags</summary>
 			<ul>
 				{
-					tags.map((entry, idx) => <li key={idx}>{entry}</li>)
+					tags.map((entry, idx) => <li key={idx}>
+						<button onClick={() => editItemTags(item, [`-${entry}`], async () => {
+							setTags(await item.tags);
+						})}>X</button>
+						{entry}
+					</li>)
 				}
 			</ul>
+			<button onClick={() => {
+				editItemTags(item, [refInTagName.current.value], async () => {
+					refInTagName.current.value = "";
+					setTags(await item.tags);
+				});
+			}}
+			>+</button>
+			<input ref={refInTagName} onKeyDown={(evt) => {
+					if (evt.key !== "Enter") return;
+					editItemTags(item, [refInTagName.current.value], async () => {
+						refInTagName.current.value = "";
+						setTags(await item.tags);
+					});
+				}}/>
 		</details>
 	</div>
 }

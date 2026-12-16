@@ -28,8 +28,12 @@ export default function Login() {
 			).then(res => {
 				return res.json();
 			}).then(data => {
-				setAccountToken(data.token);
-				navigate("/");
+				if(data.result) {
+					setAccountToken(data.token);
+					navigate("/");
+					return;
+				}
+				console.log(data);
 			});
 		}}>Login</button>
 	</>

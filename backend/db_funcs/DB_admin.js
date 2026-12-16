@@ -25,7 +25,7 @@ setupAdminTypeIdx();
 
 export async function isUserAdmin(uid) {
 	setupAdminTypeIdx();
-	if(uid === NaN) return false;
+	if(isNaN(uid) || !Number.isInteger(uid)) throw new RangeError("uid must be an integer");
 
 	const connection = await POOL.getConnection();
 	try {
@@ -42,7 +42,7 @@ export async function isUserAdmin(uid) {
 }
 
 export async function addIngredients(uid, ingredients) {
-	if(!Array.isArray(ingredients) || ingredients.every(entry => typeof(entry) !== "string"))
+	if(!Array.isArray(ingredients) || !ingredients.every(entry => typeof(entry) === "string"))
 		throw new TypeError("tags must be an Array[string]");
 
 	if(!isUserAdmin(uid)) return { result: false, reason: "Permission denied" };
@@ -67,8 +67,8 @@ export async function addIngredients(uid, ingredients) {
 }
 
 export async function addTags(uid, tags) {
-	if(!Array.isArray(tags) || tags.every(entry => typeof(entry) !== "string"))
-		throw new TypeError("ingredients must be an Array[string]");
+	if(!Array.isArray(tags) || !tags.every(entry => typeof(entry) === "string"))
+		throw new TypeError("tags must be an Array[string]");
 
 	if(!isUserAdmin(uid)) return { result: false, reason: "Permission denied" };
 
@@ -155,6 +155,9 @@ export async function editItemIngredients(uid, itemID, ingredients) {
 		else TO_ADD[TO_ADD.length] = entry;
 	});
 
+	addIngredients(uid, TO_ADD);
+	addIngredients(uid, TO_REMOVE);
+
 	const connection = await POOL.getConnection();
 	const FAILED = [];
 	for(let idx in TO_ADD) {
@@ -207,6 +210,9 @@ export async function editItemTags(uid, itemID, tags) {
 		if(entry.startsWith('-')) TO_REMOVE[TO_REMOVE.length] = entry.substring(1);
 		else TO_ADD[TO_ADD.length] = entry;
 	});
+
+	addTags(uid, TO_ADD);
+	addTags(uid, TO_REMOVE);
 
 	const connection = await POOL.getConnection();
 	const FAILED = [];

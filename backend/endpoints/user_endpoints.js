@@ -36,7 +36,6 @@ USER_ROUTER.post("/login", async (req, res) => {
 		return res.status(400).json(loginResult);
 	}
 
-	req.session.user = loginResult.token;
 	res.status(200).json({ result: true, token: loginResult.token });
 });
 

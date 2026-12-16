@@ -14,7 +14,7 @@ export const SESSION = session({
 });
 
 export function getUserID(token) {
-	if(typeof(token) !== "string") return NaN;
+	if(typeof(token) !== "string") throw TypeError("token must be a valid JWT token (string)");
 	return jwt.verify(token, JWT_PRIVATE)["uid"];
 }
 
@@ -39,6 +39,7 @@ export async function isAdmin(req, res, next) {
 			uid
 		]
 	);
+	connection.release();
 	if(typeof(result[0]) === "undefined") {
 		return res.status(401).send("Missing required permissions");
 	}
