@@ -335,6 +335,26 @@ export async function editMenuItem(uid, itemID, changes) {
 	}
 }
 
+export async function forceFetchReservation(uid, reservationOwnerID) {
+	if(typeof(reservationOwnerID) !== "number" || !Number.isInteger(reservationOwnerID)) throw new TypeError("userID must be an integer");
+
+	if(!isUserAdmin(uid)) return { result: false, reason: "Permission denied" };
+
+	const connection = await POOL.getConnection();
+	try {
+		const [ results ] = await connection.query(
+			`SELECT * FROM \`Reservations\` WHERE \`UserID\` = ?;`,
+			[ reservationOwnerID ]
+		);
+		return { result: true, reservations: results };
+	} catch(err) {
+		console.log(err);
+		return { result: false };
+	} finally {
+		connection.release();
+	}
+}
+
 export async function forceCancelReservation(uid, reservationOwnerID, DateTime) {
 	if(typeof(reservationOwnerID) !== "number" || !Number.isInteger(reservationOwnerID)) throw new TypeError("userID must be an integer");
 	if(!(DateTime instanceof Date)) throw new TypeError("DateTime must be an instance of Date");

@@ -41,7 +41,7 @@ export default function Reservation() {
 
 		{
 			reservations.map((entry, idx) => {
-				return <ReservationDisplay key={idx} reservation={entry} onCancel={() => {
+				return <ReservationDisplay key={idx} canEdit={true} reservation={entry} onCancel={() => {
 					cancelReservation(entry, () => {
 						updateReservations();
 					});

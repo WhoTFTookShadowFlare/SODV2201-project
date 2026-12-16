@@ -1,5 +1,5 @@
 import { cancelReservation, editReservation, getReservations, makeReservation } from '../db_funcs/DB_user.js';
-import { forceCancelReservation } from '../db_funcs/DB_admin.js';
+import { forceCancelReservation, forceFetchReservation } from '../db_funcs/DB_admin.js';
 import express from 'express';
 import { getUserID, isAdmin, isUser } from '../middleware/Authentication.js';
 
@@ -43,6 +43,12 @@ RESERVATION_ROUTER.patch("/", isUser, async (req, res) => {
 	}));
 });
 
+RESERVATION_ROUTER.query("/force", isAdmin, async (req, res) => {
+	const { userID } = req.body;
+	if(typeof(userID) !== "number" || !Number.isInteger("userID must be an integer"));
+	
+	res.send(await forceFetchReservation(getUserID(req.body.token), userID));
+});
 
 RESERVATION_ROUTER.delete("/force", isAdmin, async (req, res) => {
 	const { userID, DateTime } = req.body;

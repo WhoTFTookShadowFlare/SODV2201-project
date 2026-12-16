@@ -2,10 +2,14 @@ import { createRef } from "react";
 import { DBReservation } from "../../context/ReservationContext";
 
 
-export default function ReservationDisplay({ reservation, onCancel, onSave }) {
+export default function ReservationDisplay({ reservation, canEdit, onCancel, onSave }) {
 	if(!DBReservation.isReservation(reservation)) throw new TypeError("reservation must be a DBReservation");
+	if(typeof(canEdit) !== "boolean") throw new TypeError("canEdit must be a boolean");
 	if(typeof(onCancel) !== "function") throw new TypeError("onCancel must be a function");
-	if(typeof(onSave) !== "function") throw new TypeError("onSave must be a function");
+
+	if(canEdit) {
+		if(typeof(onSave) !== "function") throw new TypeError("onSave must be a function");
+	}
 
 	const refInEvent = createRef();
 	const refInNumGuests = createRef();
@@ -19,6 +23,7 @@ export default function ReservationDisplay({ reservation, onCancel, onSave }) {
 
 	return <li>
 		<button onClick={onCancel}>X</button>
+		{canEdit && <>
 		<input ref={refInEvent} defaultValue={reservation.event} type="text"/>
 		<input ref={refInNumGuests} defaultValue={reservation.numMembers} type="number" min={1} max={10}/>
 		<input ref={refInDate} defaultValue={`${year}-${month}-${day}T${hours}:${minutes}`} type="datetime-local"/>
@@ -27,5 +32,9 @@ export default function ReservationDisplay({ reservation, onCancel, onSave }) {
 			Number(refInNumGuests.current.value),
 			new Date(refInDate.current.value)
 		)}>save</button>
+		</>}
+		{!canEdit && <>
+			{reservation.event} {reservation.numMembers} {reservation.datetime.toLocaleString("en-US")}
+		</>}
 	</li>
 }
